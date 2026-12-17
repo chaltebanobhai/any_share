@@ -28,12 +28,12 @@ extension FileTypeExt on String {
   }
 
   String get fileTypeLabel {
-    if (isAudioFile) return '音乐';
-    if (isVideoFile) return '视频';
-    if (isImageFile) return '图片';
-    if (isDocumentFile) return '文档';
-    if (isArchiveFile) return '压缩包';
-    if (isApkFile) return '安装包';
-    return '未知';
+    if (isAudioFile) return 'Music';
+    if (isVideoFile) return 'Videos';
+    if (isImageFile) return 'Pictures';
+    if (isDocumentFile) return 'Documents';
+    if (isArchiveFile) return 'Archive';
+    if (isApkFile) return 'App packages';
+    return 'Unknown';
   }
 }

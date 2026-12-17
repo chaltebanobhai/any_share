@@ -302,7 +302,7 @@ class _SettingPageState extends State<SettingPage> {
                     onTap: () async {
                       await cache!.delete(recursive: true);
                       getp();
-                      showToast('缓存清理完成');
+                      showToast('Cache cleared');
                     },
                     child: Row(
                       children: [
@@ -408,7 +408,7 @@ class _SettingPageState extends State<SettingPage> {
                           ),
                         ),
                         Text(
-                          '梦魇兽',
+                          'Nightmare',
                           style: TextStyle(
                             fontSize: $(18),
                             fontWeight: FontWeight.normal,
@@ -430,7 +430,7 @@ class _SettingPageState extends State<SettingPage> {
                           ),
                         ),
                         Text(
-                          '柚凛/梦魇兽',
+                          'Youlin / Nightmare',
                           style: TextStyle(
                             fontSize: $(18),
                             fontWeight: FontWeight.normal,

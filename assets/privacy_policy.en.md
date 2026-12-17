@@ -2,7 +2,7 @@
 
 English translation of the publisher's policy, updated and effective July 11, 2022.
 
-Speed Share is provided by 梦魇兽 (“we”). When you use our services, we may collect and use information about you. This policy explains how we collect, use, store and share that information and how you can access, update, control and protect it. Please read it carefully before deciding whether to use the service. Using or continuing to use the service signifies agreement to these practices. Questions can be sent to mengyanshou@gmail.com.
+Speed Share is provided by Mengyanshou (“we”). When you use our services, we may collect and use information about you. This policy explains how we collect, use, store and share that information and how you can access, update, control and protect it. Please read it carefully before deciding whether to use the service. Using or continuing to use the service signifies agreement to these practices. Questions can be sent to mengyanshou@gmail.com.
 
 ## 1. Information we collect
 

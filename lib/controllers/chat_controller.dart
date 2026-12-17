@@ -291,7 +291,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
         ClipboardMessage clipboardMessage = info as ClipboardMessage;
         Clipboard.setData(ClipboardData(text: clipboardMessage.content ?? ''));
         // TODO: 需要重新实现剪切板重复复制的问题
-        showToast('${clipboardMessage.deviceName}的剪切板已复制');
+        showToast('Copied clipboard from ${clipboardMessage.deviceName}');
         break;
       // 设备加入消息
       case JoinMessage:

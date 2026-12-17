@@ -90,7 +90,7 @@ class _JoinChatState extends State<JoinChat> {
   Future<void> joinChat() async {
     // todo
     if (controller.text.isEmpty) {
-      showToast('URL不能为空');
+      showToast('Enter a URL');
       return;
     }
     String url = controller.text;

@@ -259,7 +259,7 @@ class _DirMessageItemState extends State<DirMessageItem> {
                       if (!dataDir.existsSync()) {
                         dataDir.createSync();
                       }
-                      downloadFile(urlPrifix, '/sdcard/SpeedShare/文件夹');
+                      downloadFile(urlPrifix, '/sdcard/SpeedShare/Folders');
                     }
                   },
                   borderRadius: BorderRadius.circular(12),

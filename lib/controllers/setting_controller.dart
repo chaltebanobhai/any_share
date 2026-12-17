@@ -11,10 +11,7 @@ import 'package:speed_share/speed_share.dart';
 
 /// 支持切换的语言列表
 const languageMap = <String, Locale>{
-  'हिन्दी': Locale('hi'),
   "English": const Locale('en', ''),
-  "中文": const Locale('zh', 'CN'),
-  "Spanish": const Locale('es', ''),
 };
 
 // 管理设置的controller

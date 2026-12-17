@@ -283,7 +283,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                     ),
                     SizedBox(height: $(4)),
                     Text(
-                      '图片',
+                      'Pictures',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: bold,
@@ -321,7 +321,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                     ),
                     SizedBox(height: $(4)),
                     Text(
-                      '视频',
+                      'Videos',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: bold,
@@ -377,7 +377,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                       ),
                       SizedBox(height: $(4)),
                       Text(
-                        '文件',
+                        'Files',
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: bold,
@@ -424,7 +424,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                       ),
                       SizedBox(height: $(4)),
                       Text(
-                        '文件夹',
+                        'Folders',
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: bold,

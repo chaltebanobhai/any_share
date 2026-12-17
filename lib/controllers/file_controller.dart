@@ -8,14 +8,14 @@ import 'package:global_repository/global_repository.dart';
 import 'package:speed_share/common/common.dart';
 import 'setting_controller.dart';
 
-const onknownKey = '未知';
-const zipKey = '压缩包';
-const docKey = '文档';
-const audioKey = '音乐';
-const picKey = '图片';
-const dirKey = '文件夹';
-const videoKey = '视频';
-const apkKey = '安装包';
+const onknownKey = 'Unknown';
+const zipKey = 'Archive';
+const docKey = 'Documents';
+const audioKey = 'Music';
+const picKey = 'Pictures';
+const dirKey = 'Folders';
+const videoKey = 'Videos';
+const apkKey = 'App packages';
 
 /// 用来管理文件的类，目前主要用来展示文件用
 /// 还有整理文件
