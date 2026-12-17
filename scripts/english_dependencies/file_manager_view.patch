@@ -504,10 +504,36 @@ index 020b856..3ee6750 100644
    }
  }
 diff --git a/lib/v2/file_manager.dart b/lib/v2/file_manager.dart
-index 9e57c85..03056e0 100644
+index 9e57c85..12efce0 100644
 --- a/lib/v2/file_manager.dart
 +++ b/lib/v2/file_manager.dart
-@@ -95,7 +95,7 @@ class _FileManagerState extends State<FileManager> {
+@@ -25,6 +25,7 @@ class FileManager extends StatefulWidget {
+     this.path = '/sdcard',
+     this.padding,
+     this.address,
++    this.folderActions,
+     this.usePackage = false,
+     this.windowType = WindowType.defaultType,
+   }) : super(key: key);
+@@ -33,6 +34,7 @@ class FileManager extends StatefulWidget {
+   final String path;
+   final EdgeInsetsGeometry? padding;
+   final String? address;
++  final Widget Function(String folder, ValueChanged<String> open)? folderActions;
+   // 是否使用package前缀
+   final bool usePackage;
+   final WindowType windowType;
+@@ -84,6 +86,9 @@ class _FileManagerState extends State<FileManager> {
+                   padding: (widget.drawer && !GetPlatform.isAndroid) ? EdgeInsets.only(left: 8.w) : EdgeInsets.zero,
+                   child: header(),
+                 ),
++                if (widget.folderActions != null)
++                  GetBuilder<FileManagerController>(builder: (controller) =>
++                    widget.folderActions!(controller.dirPath, (path) => controller.updateFileNodes(path))),
+                 SizedBox(height: 4.w),
+                 Expanded(
+                   child: Row(
+@@ -95,7 +100,7 @@ class _FileManagerState extends State<FileManager> {
                              crossAxisAlignment: CrossAxisAlignment.start,
                              children: [
                                DrawerItem(
@@ -516,7 +542,7 @@ index 9e57c85..03056e0 100644
                                  icon: (color) {
                                    return Image.asset(
                                      'assets/icon/home_sel.png',
-@@ -112,7 +112,7 @@ class _FileManagerState extends State<FileManager> {
+@@ -112,7 +117,7 @@ class _FileManagerState extends State<FileManager> {
                                  },
                                ),
                                DrawerItem(
@@ -525,7 +551,7 @@ index 9e57c85..03056e0 100644
                                  icon: (color) {
                                    return SvgPicture.asset(
                                      'assets/icon/document.svg',
-@@ -129,7 +129,7 @@ class _FileManagerState extends State<FileManager> {
+@@ -129,7 +134,7 @@ class _FileManagerState extends State<FileManager> {
                                  },
                                ),
                                DrawerItem(
@@ -534,7 +560,7 @@ index 9e57c85..03056e0 100644
                                  icon: (color) {
                                    return SvgPicture.asset(
                                      'assets/icon/download.svg',
-@@ -146,7 +146,7 @@ class _FileManagerState extends State<FileManager> {
+@@ -146,7 +151,7 @@ class _FileManagerState extends State<FileManager> {
                                  },
                                ),
                                DrawerItem(
@@ -543,7 +569,7 @@ index 9e57c85..03056e0 100644
                                  icon: (color) {
                                    return SvgPicture.asset(
                                      'assets/icon/recycle.svg',
-@@ -163,7 +163,7 @@ class _FileManagerState extends State<FileManager> {
+@@ -163,7 +168,7 @@ class _FileManagerState extends State<FileManager> {
                                // Padding(
                                //   padding: EdgeInsets.symmetric(horizontal: 16.w),
                                //   child: const Text(
@@ -552,7 +578,7 @@ index 9e57c85..03056e0 100644
                                //     style: TextStyle(
                                //       color: Colors.black,
                                //       fontWeight: FontWeight.bold,
-@@ -203,7 +203,7 @@ class _FileManagerState extends State<FileManager> {
+@@ -203,7 +208,7 @@ class _FileManagerState extends State<FileManager> {
                                  Get.back();
                                }
                                fileManagerController.updateFileNodes(
@@ -561,7 +587,7 @@ index 9e57c85..03056e0 100644
                                );
                                return false;
                              },
-@@ -220,14 +220,14 @@ class _FileManagerState extends State<FileManager> {
+@@ -220,14 +225,14 @@ class _FileManagerState extends State<FileManager> {
                                    Directory dir = fileManagerController.dir;
                                    if (dir is DirectoryBrowser && dir.addr != null) {
                                      Uri uri = Uri.tryParse(dir.addr)!;

@@ -51,3 +51,9 @@ so if you'd like to buy me a cup of coffee,I would like to create more features 
 Open Storage on Android and select the Windows PC to browse its mounted drive letters. Removable drives appear when mounted and accessible to the Windows user running Speed Share.
 
 For a personal pair of builds, pass the same private random value of at least 32 characters through Flutter's `--dart-define=SPEEDSHARE_DRIVE_KEY=...` on both builds. Also set `SPEEDSHARE_DRIVE_ID` to a separate random identifier. The feature is disabled when either setting is missing. Keep personalized binaries private because they carry the key. Existing local HTTP transport requires a trusted network.
+
+### Folder bookmarks
+
+In Storage, open your Windows PC and navigate to a folder. Select **Bookmark this folder**. Saved paths appear on the Storage device list and above the drive list. Select a path to reopen it, or use **Remove bookmark** to remove the shortcut. Bookmarks are stored on the phone and use the PC's identifier so they continue to work after an IP change.
+
+The universal Android package includes armeabi-v7a, arm64-v8a and x86_64. To assemble a personalized build, compile the same app for each ABI, then run `scripts/package_universal.py --help` for the packaging arguments. Align and sign the combined package with the installation's Android signing key.

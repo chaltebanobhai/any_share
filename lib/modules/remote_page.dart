@@ -1,3 +1,4 @@
+import 'drive_bookmarks.dart';
 import 'package:dio/dio.dart' as http;
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
@@ -54,6 +55,37 @@ class _RemotePageState extends State<RemotePage> {
         child: page,
       ),
     );
+  }
+
+  Future<void> openDevice(Device device, {String? bookmark}) async {
+    Uri uri = Uri.tryParse(device.url!)!;
+    final base = 'http://${uri.host}:${fm.Config.port}';
+    const key = String.fromEnvironment('SPEEDSHARE_DRIVE_KEY');
+    const id = String.fromEnvironment('SPEEDSHARE_DRIVE_ID');
+    bool drives = false;
+    if (device.deviceType == desktop && id.isNotEmpty && key.length >= 32) {
+      try {
+        final response = await http.Dio(http.BaseOptions(connectTimeout: 2500, receiveTimeout: 2500)).get('$base/token');
+        drives = response.headers.value('x-speedshare-drives') == id;
+      } on http.DioError {
+        // Older desktops still support the standard shared folder.
+      }
+    }
+    if (!mounted) return;
+    if (!drives && bookmark != null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This PC is unavailable. Reconnect and try again.')));
+      return;
+    }
+    page = fm.FileManager(
+      key: ValueKey('${device.id}:${bookmark ?? '/'}'),
+      folderActions: drives && device.id != null ? (folder, open) => DriveBookmarks(
+        deviceId: device.id!, folder: folder, open: open, lightBackground: true,
+      ) : null,
+      address: drives ? '$base/paired/$key' : base,
+      usePackage: true,
+      path: drives ? (bookmark ?? '/') : device.deviceType == desktop ? '/Users' : '/sdcard',
+    );
+    setState(() {});
   }
 
   GetBuilder<DeviceController> remoteList(BuildContext context) {
@@ -113,30 +145,11 @@ class _RemotePageState extends State<RemotePage> {
                   padding: EdgeInsets.symmetric(
                     horizontal: 10.w,
                   ),
-                  child: GestureWithScale(
-                    onTap: () async {
-                      Log.i(device);
-                      Uri uri = Uri.tryParse(device.url!)!;
-                      final base = 'http://${uri.host}:${fm.Config.port}';
-                      const key = String.fromEnvironment('SPEEDSHARE_DRIVE_KEY');
-                      const id = String.fromEnvironment('SPEEDSHARE_DRIVE_ID');
-                      bool drives = false;
-                      if (device.deviceType == desktop && id.isNotEmpty && key.length >= 32) {
-                        try {
-                          final response = await http.Dio(http.BaseOptions(connectTimeout: 2500, receiveTimeout: 2500)).get('$base/token');
-                          drives = response.headers.value('x-speedshare-drives') == id;
-                        } on http.DioError {
-                          // Older desktops still support the standard shared folder.
-                        }
-                      }
-                      if (!mounted) return;
-                      page = fm.FileManager(
-                        address: drives ? '$base/paired/$key' : base,
-                        usePackage: true,
-                        path: drives ? '/' : device.deviceType == desktop ? '/Users' : '/sdcard',
-                      );
-                      setState(() {});
-                    },
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    if (device.deviceType == desktop && device.id != null)
+                      DriveBookmarks(deviceId: device.id!, open: (path) => openDevice(device, bookmark: path)),
+                    GestureWithScale(
+                    onTap: () => openDevice(device),
                     child: Container(
                       decoration: BoxDecoration(
                         color: device.deviceColor.withOpacity(0.1),
@@ -172,6 +185,7 @@ class _RemotePageState extends State<RemotePage> {
                       ),
                     ),
                   ),
+                  ]),
                 );
               },
             ),
