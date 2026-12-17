@@ -57,3 +57,7 @@ For a personal pair of builds, pass the same private random value of at least 32
 In Storage, open your Windows PC and navigate to a folder. Select **Bookmark this folder**. Saved paths appear on the Storage device list and above the drive list. Select a path to reopen it, or use **Remove bookmark** to remove the shortcut. Bookmarks are stored on the phone and use the PC's identifier so they continue to work after an IP change.
 
 The universal Android package includes armeabi-v7a, arm64-v8a and x86_64. To assemble a personalized build, compile the same app for each ABI, then run `scripts/package_universal.py --help` for the packaging arguments. Align and sign the combined package with the installation's Android signing key.
+
+### Copy or move from Android to Windows
+
+In the Windows sidebar, open **Files on** your phone. Right-click a file or folder and choose **Copy to folder…** or **Move to folder…**, then choose the destination. Windows verifies the copied contents before completing a move. If the destination already contains that name, choose a different folder. Both devices must run a build with direct transfer support.

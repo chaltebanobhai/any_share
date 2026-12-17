@@ -98,10 +98,10 @@ index 0649345..100a45e 100644
  }
 diff --git a/lib/core/server/drive_browser.dart b/lib/core/server/drive_browser.dart
 new file mode 100644
-index 0000000..f15adef
+index 0000000..e6e99f8
 --- /dev/null
 +++ b/lib/core/server/drive_browser.dart
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,85 @@
 +import 'dart:io';
 +import 'dart:convert';
 +
@@ -112,9 +112,8 @@ index 0000000..f15adef
 +
 +import 'file_server.dart' show listDirectory;
 +
-+// Personal installations provision the same random key to both builds.
-+const driveKey = String.fromEnvironment('SPEEDSHARE_DRIVE_KEY');
-+const driveId = String.fromEnvironment('SPEEDSHARE_DRIVE_ID');
++import 'pair_config.dart';
++export 'pair_config.dart' show driveKey, driveId;
 +
 +bool _validName(String name) => name.isNotEmpty && name != '.' && name != '..' &&
 +    !RegExp(r'[<>:"/\\|?*\x00-\x1f]').hasMatch(name) &&
@@ -189,10 +188,11 @@ index 0000000..f15adef
 +  };
 +}
 diff --git a/lib/core/server/file_server.dart b/lib/core/server/file_server.dart
-index 7e6f972..7e73869 100644
+index 7e6f972..6ca6e10 100644
 --- a/lib/core/server/file_server.dart
 +++ b/lib/core/server/file_server.dart
-@@ -1,8 +1,9 @@
+@@ -1,8 +1,10 @@
++import 'phone_transfer.dart';
 +import 'drive_browser.dart';
  import 'dart:convert';
  import 'dart:io';
@@ -203,7 +203,7 @@ index 7e6f972..7e73869 100644
  import 'package:get/utils.dart';
  import 'package:global_repository/global_repository.dart';
  import 'package:path/path.dart';
-@@ -51,24 +52,18 @@ class Server {
+@@ -51,24 +53,22 @@ class Server {
        Log.i(request.requestedUri.queryParameters);
        String path = request.requestedUri.queryParameters['path']!;
        corsHeader[HttpHeaders.contentTypeHeader] = ContentType.json.toString();
@@ -226,6 +226,10 @@ index 7e6f972..7e73869 100644
 -        headers: corsHeader,
 -      );
 -    });
++    if (Platform.isAndroid && driveKey.length >= 32) {
++      app.get('/phone-transfer', phoneTransfer);
++      app.post('/phone-transfer', phoneTransfer);
++    }
 +    final drivesEnabled = Platform.isWindows && driveKey.length >= 32 && driveId.isNotEmpty;
 +    if (drivesEnabled) app.mount('/paired/$driveKey/', driveBrowser());
 +    app.get('/token', (Request request) => Response.ok('success', headers: {
@@ -235,7 +239,7 @@ index 7e6f972..7e73869 100644
      app.mount('/', (request) => handler(request));
      // ignore: unused_local_variable
      HttpServer server = await io.serve(
-@@ -111,7 +106,7 @@ class Server {
+@@ -111,7 +111,7 @@ class Server {
        Log.i(request.requestedUri.queryParameters);
        String path = request.requestedUri.queryParameters['path']!;
        corsHeader[HttpHeaders.contentTypeHeader] = ContentType.json.toString();
@@ -244,7 +248,7 @@ index 7e6f972..7e73869 100644
        return Response.ok(
          jsonEncode(full),
          headers: corsHeader,
-@@ -141,32 +136,15 @@ extension TimeExt on DateTime {
+@@ -141,32 +141,15 @@ extension TimeExt on DateTime {
    }
  }
  
@@ -285,6 +289,150 @@ index 7e6f972..7e73869 100644
  }
  
  Future<String> execCmd(
+diff --git a/lib/core/server/pair_config.dart b/lib/core/server/pair_config.dart
+new file mode 100644
+index 0000000..98e436d
+--- /dev/null
++++ b/lib/core/server/pair_config.dart
+@@ -0,0 +1,4 @@
++// Personal installations provision the same random key to both builds.
++const driveKey = String.fromEnvironment('SPEEDSHARE_DRIVE_KEY');
++const driveId = String.fromEnvironment('SPEEDSHARE_DRIVE_ID');
++
+diff --git a/lib/core/server/phone_transfer.dart b/lib/core/server/phone_transfer.dart
+new file mode 100644
+index 0000000..9520654
+--- /dev/null
++++ b/lib/core/server/phone_transfer.dart
+@@ -0,0 +1,73 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:path/path.dart' as p;
++import 'package:shelf/shelf.dart';
++
++import 'transfer_auth.dart';
++import 'transfer_digest.dart';
++
++const transferAuth = 'x-speedshare-transfer';
++
++Future<Response> phoneTransfer(Request request) async {
++  final requested = request.url.queryParameters['path'] ?? '';
++  final operation = request.url.queryParameters['op'] ?? '';
++  if (!validTransferSignature(request.headers[transferAuth], request.method, operation, requested,
++      request.headers['x-content-digest'] ?? '', request.headers['x-transfer-time'] ?? '')) {
++    return Response.forbidden('Pair this PC with the updated phone app.');
++  }
++  final parts = p.posix.split(requested);
++  if (!p.posix.isAbsolute(requested) || parts.contains('..')) {
++    return Response(400, body: 'Invalid storage path.');
++  }
++  try {
++    final type = await FileSystemEntity.type(requested, followLinks: false);
++    if (type != FileSystemEntityType.file && type != FileSystemEntityType.directory) {
++      return Response.notFound('The item is unavailable or is a link.');
++    }
++    final FileSystemEntity source = type == FileSystemEntityType.file ? File(requested) : Directory(requested);
++    final path = await source.resolveSymbolicLinks();
++    final root = await Directory('/sdcard').resolveSymbolicLinks();
++    if (!p.isWithin(root, path)) return Response.forbidden('Choose an item inside phone storage.');
++    final op = request.url.queryParameters['op'];
++    if (op == 'read' && request.method == 'GET') {
++      if (type == FileSystemEntityType.file) {
++        return Response.ok(File(path).openRead(), headers: {
++          'content-type': 'application/octet-stream',
++          'content-length': '${await File(path).length()}',
++        });
++      }
++      final entries = await Directory(path).list(followLinks: false)
++          .map((entry) => p.basename(entry.path)).toList();
++      return Response.ok(jsonEncode(entries), headers: {'content-type': 'application/json'});
++    }
++    final expected = request.headers['x-content-digest'];
++    if (request.method != 'POST' || expected == null ||
++        (op != 'verify' && op != 'finish-move')) return Response(400);
++    if (await transferDigest(path) != expected) {
++      return Response(409, body: 'The source changed. The phone item was kept.');
++    }
++    if (op == 'verify') return Response.ok('verified');
++
++    // Isolate the original before the final check so a replacement at its
++    // old name is never removed as part of this move.
++    final hold = await Directory(p.dirname(path)).createTemp('.speedshare-moving-');
++    final slot = p.join(hold.path, p.basename(path));
++    FileSystemEntity? isolated;
++    try {
++      isolated = await source.rename(slot);
++      if (await transferDigest(slot) != expected) {
++        throw const FileSystemException('The phone item changed during the move.');
++      }
++      await isolated.delete(recursive: true);
++      isolated = null;
++      return Response.ok('moved');
++    } finally {
++      if (isolated != null && !await source.exists() && await isolated.exists()) {
++        await isolated.rename(path);
++      }
++      if (await hold.list().isEmpty) await hold.delete();
++    }
++  } on FileSystemException {
++    return Response(409, body: 'The phone could not complete the operation. Check storage access and retry.');
++  }
++}
+diff --git a/lib/core/server/transfer_auth.dart b/lib/core/server/transfer_auth.dart
+new file mode 100644
+index 0000000..18c2b3d
+--- /dev/null
++++ b/lib/core/server/transfer_auth.dart
+@@ -0,0 +1,21 @@
++import 'dart:convert';
++import 'package:crypto/crypto.dart';
++import 'pair_config.dart';
++
++String transferSignature(String method, String operation, String path, String digest, String time) {
++  final payload = jsonEncode(['SpeedShare phone transfer v1', method, operation, path, digest, time]);
++  return Hmac(sha256, utf8.encode(driveKey)).convert(utf8.encode(payload)).toString();
++}
++
++bool validTransferSignature(String? supplied, String method, String operation,
++    String path, String digest, String time) {
++  final sent = int.tryParse(time);
++  if (driveKey.length < 32 || supplied == null || supplied.length != 64 ||
++      sent == null || (DateTime.now().millisecondsSinceEpoch - sent).abs() > 300000) return false;
++  final expected = transferSignature(method, operation, path, digest, time);
++  var mismatch = 0;
++  for (var i = 0; i < expected.length; i++) {
++    mismatch |= supplied.codeUnitAt(i) ^ expected.codeUnitAt(i);
++  }
++  return mismatch == 0;
++}
+diff --git a/lib/core/server/transfer_digest.dart b/lib/core/server/transfer_digest.dart
+new file mode 100644
+index 0000000..9d01c2c
+--- /dev/null
++++ b/lib/core/server/transfer_digest.dart
+@@ -0,0 +1,22 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:crypto/crypto.dart';
++import 'package:path/path.dart' as p;
++
++Future<String> transferDigest(String path) async {
++  final type = await FileSystemEntity.type(path, followLinks: false);
++  if (type == FileSystemEntityType.file) {
++    final hash = await sha256.bind(File(path).openRead()).first;
++    return 'file:$hash';
++  }
++  if (type != FileSystemEntityType.directory) {
++    throw const FileSystemException('Links and special files cannot be transferred.');
++  }
++  final children = await Directory(path).list(followLinks: false).toList();
++  children.sort((a, b) => p.basename(a.path).compareTo(p.basename(b.path)));
++  final manifest = <List<String>>[];
++  for (final child in children) {
++    manifest.add([p.basename(child.path), await transferDigest(child.path)]);
++  }
++  return 'folder:${sha256.convert(utf8.encode(jsonEncode(manifest)))}';
++}
 diff --git a/lib/modules/directory_select_page.dart b/lib/modules/directory_select_page.dart
 index 0f3b837..de8056b 100644
 --- a/lib/modules/directory_select_page.dart
@@ -605,10 +753,90 @@ index 9e57c85..12efce0 100644
                                  } else {
                                    fileManagerController.updateFileNodes(entity.path);
 diff --git a/lib/v2/menu.dart b/lib/v2/menu.dart
-index 916521d..633a2bf 100644
+index 916521d..ffc70e2 100644
 --- a/lib/v2/menu.dart
 +++ b/lib/v2/menu.dart
-@@ -72,7 +72,7 @@ class _MenuState extends State<Menu> {
+@@ -1,3 +1,5 @@
++import 'package:file_selector/file_selector.dart' show getDirectoryPath;
++import 'pc_transfer_stub.dart' if (dart.library.io) 'pc_transfer.dart';
+ import 'dart:math';
+ 
+ import 'package:file_manager_view/core/io/document/document.dart';
+@@ -28,8 +30,61 @@ class Menu extends StatefulWidget {
+ }
+ 
+ class _MenuState extends State<Menu> {
++  Future<void> transfer(bool move) async {
++    final manager = Get.find<FileManagerController>();
++    final dir = manager.dir;
++    final source = widget.entity.path;
++    Navigator.of(context).pop();
++    if (dir is! DirectoryBrowser) return;
++    final folder = await getDirectoryPath(confirmButtonText: move ? 'Move here' : 'Copy here');
++    if (folder == null) return;
++    final progress = ValueNotifier<String>('Connecting to phone');
++    final dialog = Get.dialog<void>(WillPopScope(
++      onWillPop: () async => false,
++      child: AlertDialog(
++        title: Text(move ? 'Moving to this PC' : 'Copying to this PC'),
++        content: Column(mainAxisSize: MainAxisSize.min, children: [
++          const LinearProgressIndicator(),
++          const SizedBox(height: 16),
++          ValueListenableBuilder<String>(valueListenable: progress,
++            builder: (_, text, __) => Text(text)),
++        ]),
++      ),
++    ), barrierDismissible: false);
++    String message;
++    bool success = false;
++    try {
++      final service = PcTransfer(Uri.parse(dir.addr), (text) => progress.value = text);
++      message = await service.run(source, folder, move: move);
++      success = true;
++    } catch (error) {
++      message = error.toString();
++    } finally {
++      Get.back();
++      await dialog;
++      // Release after the dialog's exit animation.
++      Future.delayed(const Duration(seconds: 1), progress.dispose);
++    }
++    if (move) await manager.updateFileNodes();
++    await Get.dialog<void>(AlertDialog(
++      title: Text(success ? (move ? 'Moved to PC' : 'Copied to PC') : 'Transfer incomplete'),
++      content: SelectableText(message),
++      actions: [TextButton(onPressed: () => Get.back(), child: const Text('OK'))],
++    ));
++  }
++
++  Widget transferAction(String label, bool move) => ListTile(
++    dense: true,
++    leading: Icon(move ? Icons.drive_file_move_outline : Icons.copy, color: Colors.black87),
++    title: Text(label, style: const TextStyle(color: Colors.black87)),
++    onTap: () => transfer(move),
++  );
++
+   @override
+   Widget build(BuildContext context) {
++    final dir = Get.find<FileManagerController>().dir;
++    final phoneItem = GetPlatform.isWindows && dir is DirectoryBrowser &&
++        widget.entity.path.startsWith('/sdcard/') && widget.entity.path != '/sdcard/..';
+     return Stack(
+       children: [
+         Positioned.fill(
+@@ -63,7 +118,10 @@ class _MenuState extends State<Menu> {
+                 child: Column(
+                   mainAxisSize: MainAxisSize.min,
+                   children: [
+-                    InkWell(
++                    if (phoneItem) ...[
++                      transferAction('Copy to folder…', false),
++                      transferAction('Move to folder…', true),
++                    ] else InkWell(
+                       onTap: () async {
+                         // String url;
+                         FileManagerController fileManagerController = Get.find();
+@@ -72,7 +130,7 @@ class _MenuState extends State<Menu> {
                          Uri uri;
                          if (dir is DirectoryBrowser && dir.addr != null) {
                            uri = Uri.tryParse(dir.addr)!;
@@ -617,7 +845,7 @@ index 916521d..633a2bf 100644
                          }
                          await canLaunch(Uri.encodeFull(path)) ? await launch(Uri.encodeFull('$path' '?download=true')) : throw 'Could not launch $url';
                          Navigator.of(context).pop();
-@@ -83,7 +83,7 @@ class _MenuState extends State<Menu> {
+@@ -83,9 +141,10 @@ class _MenuState extends State<Menu> {
                            child: Padding(
                              padding: EdgeInsets.symmetric(horizontal: 12.w),
                              child: const Text(
@@ -625,8 +853,11 @@ index 916521d..633a2bf 100644
 +                              'Download',
                                style: TextStyle(
                                  fontWeight: FontWeight.w500,
++                                color: Colors.black87,
                                ),
-@@ -100,7 +100,7 @@ class _MenuState extends State<Menu> {
+                             ),
+                           ),
+@@ -100,7 +159,7 @@ class _MenuState extends State<Menu> {
                          Uri uri;
                          if (dir is DirectoryBrowser && dir.addr != null) {
                            uri = Uri.tryParse(dir.addr)!;
@@ -635,7 +866,7 @@ index 916521d..633a2bf 100644
                          }
                          await canLaunch(Uri.encodeFull(path)) ? await launch(Uri.encodeFull(path)) : throw 'Could not launch $url';
                          Navigator.of(context).pop();
-@@ -111,7 +111,7 @@ class _MenuState extends State<Menu> {
+@@ -111,9 +170,10 @@ class _MenuState extends State<Menu> {
                            child: Padding(
                              padding: EdgeInsets.symmetric(horizontal: 12.w),
                              child: const Text(
@@ -643,8 +874,11 @@ index 916521d..633a2bf 100644
 +                              'Preview',
                                style: TextStyle(
                                  fontWeight: FontWeight.w500,
++                                color: Colors.black87,
                                ),
-@@ -133,7 +133,7 @@ class _MenuState extends State<Menu> {
+                             ),
+                           ),
+@@ -133,9 +193,10 @@ class _MenuState extends State<Menu> {
                            child: Padding(
                              padding: EdgeInsets.symmetric(horizontal: 12.w),
                              child: const Text(
@@ -652,8 +886,11 @@ index 916521d..633a2bf 100644
 +                              'Rename',
                                style: TextStyle(
                                  fontWeight: FontWeight.w500,
++                                color: Colors.black87,
                                ),
-@@ -155,7 +155,7 @@ class _MenuState extends State<Menu> {
+                             ),
+                           ),
+@@ -155,9 +216,10 @@ class _MenuState extends State<Menu> {
                            child: Padding(
                              padding: EdgeInsets.symmetric(horizontal: 12.w),
                              child: const Text(
@@ -661,7 +898,130 @@ index 916521d..633a2bf 100644
 +                              'Delete',
                                style: TextStyle(
                                  fontWeight: FontWeight.w500,
++                                color: Colors.black87,
                                ),
+                             ),
+                           ),
+diff --git a/lib/v2/pc_transfer.dart b/lib/v2/pc_transfer.dart
+new file mode 100644
+index 0000000..ea71c62
+--- /dev/null
++++ b/lib/v2/pc_transfer.dart
+@@ -0,0 +1,102 @@
++import 'dart:convert';
++import 'dart:io';
++import 'package:ffi/ffi.dart';
++import 'package:path/path.dart' as p;
++import 'package:win32/win32.dart' show MoveFile;
++
++import '../core/server/transfer_auth.dart';
++import '../core/server/transfer_digest.dart';
++
++class PcTransfer {
++  final Uri peer;
++  final void Function(String) status;
++  final HttpClient client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
++  PcTransfer(this.peer, this.status);
++
++  void checkName(String name) {
++    if (name.isEmpty || name == '.' || name == '..' ||
++        RegExp(r'[<>:"/\\|?*\x00-\x1f]').hasMatch(name) ||
++        name.endsWith('.') || name.endsWith(' ') ||
++        RegExp(r'^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(\.|$)', caseSensitive: false).hasMatch(name)) {
++      throw const FormatException('A name in this selection cannot be used on Windows.');
++    }
++  }
++
++  Future<HttpClientResponse> request(String op, String path, [String? hash]) async {
++    final uri = peer.replace(path: '/phone-transfer', queryParameters: {'op': op, 'path': path});
++    final req = await client.openUrl(hash == null ? 'GET' : 'POST', uri);
++    req.followRedirects = false;
++    final time = DateTime.now().millisecondsSinceEpoch.toString();
++    req.headers.set('x-transfer-time', time);
++    req.headers.set('x-speedshare-transfer', transferSignature(req.method, op, path, hash ?? '', time));
++    if (hash != null) req.headers.set('x-content-digest', hash);
++    final res = await req.close().timeout(const Duration(minutes: 8));
++    if (res.statusCode != 200) {
++      await res.drain<void>();
++      throw FileSystemException(res.statusCode == 409
++          ? 'The phone item changed or could not be moved.'
++          : 'Phone returned HTTP ${res.statusCode}. Check that both apps are updated and connected.');
++    }
++    return res;
++  }
++
++  Future<void> copyItem(String remote, String local) async {
++    checkName(p.posix.basename(remote));
++    status('Copying ${p.posix.basename(remote)}');
++    final response = await request('read', remote);
++    final body = response.timeout(const Duration(seconds: 45));
++    if (response.headers.contentType?.mimeType == 'application/json') {
++      await Directory(local).create();
++      final names = (jsonDecode(await utf8.decoder.bind(body).join()) as List).cast<String>();
++      final seen = <String>{};
++      for (final name in names) {
++        checkName(name);
++        if (!seen.add(name.toLowerCase())) throw const FormatException('Two names conflict on Windows.');
++        await copyItem(p.posix.join(remote, name), p.join(local, name));
++      }
++    } else {
++      final destination = File(local);
++      await destination.create(exclusive: true);
++      await body.pipe(destination.openWrite());
++      if (await destination.length() != response.contentLength) throw const FileSystemException('Incomplete copy.');
++    }
++  }
++
++  Future<String> run(String remote, String folder, {required bool move}) async {
++    final name = p.posix.basename(remote);
++    checkName(name);
++    final target = p.join(folder, name);
++    Directory? staging;
++    bool published = false;
++    try {
++      if (await FileSystemEntity.type(target, followLinks: false) != FileSystemEntityType.notFound) {
++        throw const FileSystemException('An item with that name already exists. Choose another folder.');
++      }
++      staging = await Directory(folder).createTemp('.speedshare-');
++      final local = p.join(staging.path, name);
++      await copyItem(remote, local);
++      status('Verifying $name');
++      final hash = await transferDigest(local);
++      await (await request('verify', remote, hash)).drain<void>();
++      final from = local.toNativeUtf16(), to = target.toNativeUtf16();
++      try {
++        if (MoveFile(from, to) == 0) throw const FileSystemException('Cannot save the item here. Check for a name conflict or missing permission.');
++        published = true;
++      } finally {
++        malloc.free(from);
++        malloc.free(to);
++      }
++      if (move) {
++        status('Finishing move');
++        await (await request('finish-move', remote, hash)).drain<void>();
++      }
++      return target;
++    } catch (error) {
++      if (published) throw FileSystemException('Copy saved at $target. Check the phone before retrying the move.');
++      rethrow;
++    } finally {
++      client.close(force: true);
++      if (staging != null && await staging.exists()) await staging.delete(recursive: true);
++    }
++  }
++}
+diff --git a/lib/v2/pc_transfer_stub.dart b/lib/v2/pc_transfer_stub.dart
+new file mode 100644
+index 0000000..ebb46eb
+--- /dev/null
++++ b/lib/v2/pc_transfer_stub.dart
+@@ -0,0 +1,6 @@
++// The browser has no native Windows folder picker or filesystem.
++class PcTransfer {
++  PcTransfer(Uri peer, void Function(String) status);
++  Future<String> run(String remote, String folder, {required bool move}) =>
++      throw UnsupportedError('Direct transfer requires Windows.');
++}
 diff --git a/lib/widgets/file_manager_controller.dart b/lib/widgets/file_manager_controller.dart
 index a295391..7cfe2b6 100644
 --- a/lib/widgets/file_manager_controller.dart
@@ -730,3 +1090,18 @@ index b657c21..78254d2 100644
      if (widget.controller.fileNodes.isEmpty) {
        return const SizedBox();
      }
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 1b6af64..7aebf5d 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -6,6 +6,10 @@ version: 1.0.0+1
+ environment:
+   sdk: ">=2.19.0 <3.0.0"
+ dependencies:
++  crypto: ^3.0.2
++  ffi: ^2.0.1
++  win32: ^2.7.0
++  file_selector: ^0.9.2+2
+   flutter:
+     sdk: flutter
+   better_player: ^0.0.83
