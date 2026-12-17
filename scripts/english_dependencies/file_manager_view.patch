@@ -96,11 +96,105 @@ index 0649345..100a45e 100644
 +    throw 'Unavailable on this platform';
    }
  }
+diff --git a/lib/core/server/drive_browser.dart b/lib/core/server/drive_browser.dart
+new file mode 100644
+index 0000000..f15adef
+--- /dev/null
++++ b/lib/core/server/drive_browser.dart
+@@ -0,0 +1,86 @@
++import 'dart:io';
++import 'dart:convert';
++
++import 'package:path/path.dart' as p;
++import 'package:shelf/shelf.dart';
++import 'package:shelf_router/shelf_router.dart';
++import 'package:shelf_static/shelf_static.dart';
++
++import 'file_server.dart' show listDirectory;
++
++// Personal installations provision the same random key to both builds.
++const driveKey = String.fromEnvironment('SPEEDSHARE_DRIVE_KEY');
++const driveId = String.fromEnvironment('SPEEDSHARE_DRIVE_ID');
++
++bool _validName(String name) => name.isNotEmpty && name != '.' && name != '..' &&
++    !RegExp(r'[<>:"/\\|?*\x00-\x1f]').hasMatch(name) &&
++    !name.endsWith('.') && !name.endsWith(' ');
++
++Future<String?> _drivePath(List<String> parts) async {
++  if (parts.isEmpty || !RegExp(r'^[A-Z]$').hasMatch(parts.first) ||
++      !parts.skip(1).every(_validName)) return null;
++  final root = '${parts.first}:/';
++  if (!await Directory(root).exists()) return null;
++  return p.joinAll([root, ...parts.skip(1)]);
++}
++
++Response _json(Object value) => Response.ok(jsonEncode(value),
++    headers: {'content-type': 'application/json; charset=utf-8'});
++
++Handler driveBrowser() {
++  final router = Router();
++  router.get('/getdir', (Request req) async {
++    final path = req.url.queryParameters['path'];
++    if (path == '/') {
++      final rows = <String>[];
++      for (var code = 65; code <= 90; code++) {
++        final letter = String.fromCharCode(code);
++        if (await Directory('$letter:/').exists()) {
++          rows.add('drwx------ 0 0 1970-01-01 00:00 $letter');
++        }
++      }
++      return _json(rows);
++    }
++    final full = await _drivePath((path ?? '').split('/').skip(1).toList());
++    if (full == null) return Response.notFound('Drive unavailable');
++    return _json(await listDirectory(full));
++  });
++  for (final operation in ['rename', 'delete']) {
++    router.get('/$operation', (Request req) async {
++      final parts = (req.url.queryParameters['path'] ?? '').split('/').skip(1).toList();
++      if (parts.length < 2) return Response.forbidden('Choose a file or folder inside the drive.');
++      final full = await _drivePath(parts);
++      if (full == null) return Response.notFound('Drive unavailable');
++      final type = await FileSystemEntity.type(full, followLinks: false);
++      if (type == FileSystemEntityType.notFound) return Response.notFound('File unavailable');
++      final FileSystemEntity entry = type == FileSystemEntityType.directory
++          ? Directory(full) : type == FileSystemEntityType.link ? Link(full) : File(full);
++      if (operation == 'delete') {
++        await entry.delete();
++      } else {
++        final name = req.url.queryParameters['name'] ?? '';
++        if (!_validName(name)) return Response(400, body: 'Invalid name');
++        final target = p.join(p.dirname(full), name);
++        if (await FileSystemEntity.type(target, followLinks: false) != FileSystemEntityType.notFound) {
++          return Response(409, body: 'Name already exists');
++        }
++        await entry.rename(target);
++      }
++      return Response.ok('success');
++    });
++  }
++  router.get('/<rest|.*>', (Request req, String rest) async {
++    final parts = req.url.pathSegments;
++    if (parts.length < 2 || await _drivePath(parts) == null) {
++      return Response.notFound('File unavailable');
++    }
++    return createStaticHandler('${parts.first}:/')(req.change(path: parts.first));
++  });
++  return (request) async {
++    try {
++      return await router(request);
++    } on FileSystemException {
++      return Response.forbidden('Windows could not access this item.');
++    }
++  };
++}
 diff --git a/lib/core/server/file_server.dart b/lib/core/server/file_server.dart
-index 7e6f972..3afcba4 100644
+index 7e6f972..7e73869 100644
 --- a/lib/core/server/file_server.dart
 +++ b/lib/core/server/file_server.dart
-@@ -2,7 +2,7 @@ import 'dart:convert';
+@@ -1,8 +1,9 @@
++import 'drive_browser.dart';
+ import 'dart:convert';
  import 'dart:io';
  
  import 'package:file_manager_view/config/config.dart';
@@ -109,7 +203,7 @@ index 7e6f972..3afcba4 100644
  import 'package:get/utils.dart';
  import 'package:global_repository/global_repository.dart';
  import 'package:path/path.dart';
-@@ -51,12 +51,7 @@ class Server {
+@@ -51,24 +52,18 @@ class Server {
        Log.i(request.requestedUri.queryParameters);
        String path = request.requestedUri.queryParameters['path']!;
        corsHeader[HttpHeaders.contentTypeHeader] = ContentType.json.toString();
@@ -123,6 +217,24 @@ index 7e6f972..3afcba4 100644
        return Response.ok(
          jsonEncode(full),
          headers: corsHeader,
+       );
+     });
+-    app.get('/token', (Request request) async {
+-      Log.i(request.requestedUri.queryParameters);
+-      return Response.ok(
+-        'success',
+-        headers: corsHeader,
+-      );
+-    });
++    final drivesEnabled = Platform.isWindows && driveKey.length >= 32 && driveId.isNotEmpty;
++    if (drivesEnabled) app.mount('/paired/$driveKey/', driveBrowser());
++    app.get('/token', (Request request) => Response.ok('success', headers: {
++      ...corsHeader,
++      if (drivesEnabled) 'x-speedshare-drives': driveId,
++    }));
+     app.mount('/', (request) => handler(request));
+     // ignore: unused_local_variable
+     HttpServer server = await io.serve(
 @@ -111,7 +106,7 @@ class Server {
        Log.i(request.requestedUri.queryParameters);
        String path = request.requestedUri.queryParameters['path']!;
@@ -392,7 +504,7 @@ index 020b856..3ee6750 100644
    }
  }
 diff --git a/lib/v2/file_manager.dart b/lib/v2/file_manager.dart
-index 9e57c85..85c2557 100644
+index 9e57c85..03056e0 100644
 --- a/lib/v2/file_manager.dart
 +++ b/lib/v2/file_manager.dart
 @@ -95,7 +95,7 @@ class _FileManagerState extends State<FileManager> {
@@ -449,7 +561,15 @@ index 9e57c85..85c2557 100644
                                );
                                return false;
                              },
-@@ -227,7 +227,7 @@ class _FileManagerState extends State<FileManager> {
+@@ -220,14 +220,14 @@ class _FileManagerState extends State<FileManager> {
+                                   Directory dir = fileManagerController.dir;
+                                   if (dir is DirectoryBrowser && dir.addr != null) {
+                                     Uri uri = Uri.tryParse(dir.addr)!;
+-                                    path = 'http://${uri.host}:${uri.port}$path';
++                                    path = '${dir.addr}$path';
+                                   }
+                                   FileUtil.openFile(path);
+                                   return;
                                  }
                                  if (entity.name == '..') {
                                    fileManagerController.updateFileNodes(
@@ -459,9 +579,18 @@ index 9e57c85..85c2557 100644
                                  } else {
                                    fileManagerController.updateFileNodes(entity.path);
 diff --git a/lib/v2/menu.dart b/lib/v2/menu.dart
-index 916521d..c5de492 100644
+index 916521d..633a2bf 100644
 --- a/lib/v2/menu.dart
 +++ b/lib/v2/menu.dart
+@@ -72,7 +72,7 @@ class _MenuState extends State<Menu> {
+                         Uri uri;
+                         if (dir is DirectoryBrowser && dir.addr != null) {
+                           uri = Uri.tryParse(dir.addr)!;
+-                          path = 'http://${uri.host}:${uri.port}$path';
++                          path = '${dir.addr}$path';
+                         }
+                         await canLaunch(Uri.encodeFull(path)) ? await launch(Uri.encodeFull('$path' '?download=true')) : throw 'Could not launch $url';
+                         Navigator.of(context).pop();
 @@ -83,7 +83,7 @@ class _MenuState extends State<Menu> {
                            child: Padding(
                              padding: EdgeInsets.symmetric(horizontal: 12.w),
@@ -471,6 +600,15 @@ index 916521d..c5de492 100644
                                style: TextStyle(
                                  fontWeight: FontWeight.w500,
                                ),
+@@ -100,7 +100,7 @@ class _MenuState extends State<Menu> {
+                         Uri uri;
+                         if (dir is DirectoryBrowser && dir.addr != null) {
+                           uri = Uri.tryParse(dir.addr)!;
+-                          path = 'http://${uri.host}:${uri.port}$path';
++                          path = '${dir.addr}$path';
+                         }
+                         await canLaunch(Uri.encodeFull(path)) ? await launch(Uri.encodeFull(path)) : throw 'Could not launch $url';
+                         Navigator.of(context).pop();
 @@ -111,7 +111,7 @@ class _MenuState extends State<Menu> {
                            child: Padding(
                              padding: EdgeInsets.symmetric(horizontal: 12.w),

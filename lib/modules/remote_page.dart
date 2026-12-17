@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' as http;
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -113,13 +114,26 @@ class _RemotePageState extends State<RemotePage> {
                     horizontal: 10.w,
                   ),
                   child: GestureWithScale(
-                    onTap: () {
+                    onTap: () async {
                       Log.i(device);
                       Uri uri = Uri.tryParse(device.url!)!;
+                      final base = 'http://${uri.host}:${fm.Config.port}';
+                      const key = String.fromEnvironment('SPEEDSHARE_DRIVE_KEY');
+                      const id = String.fromEnvironment('SPEEDSHARE_DRIVE_ID');
+                      bool drives = false;
+                      if (device.deviceType == desktop && id.isNotEmpty && key.length >= 32) {
+                        try {
+                          final response = await http.Dio(http.BaseOptions(connectTimeout: 2500, receiveTimeout: 2500)).get('$base/token');
+                          drives = response.headers.value('x-speedshare-drives') == id;
+                        } on http.DioError {
+                          // Older desktops still support the standard shared folder.
+                        }
+                      }
+                      if (!mounted) return;
                       page = fm.FileManager(
-                        address: 'http://${uri.host}:${fm.Config.port}',
+                        address: drives ? '$base/paired/$key' : base,
                         usePackage: true,
-                        path: device.deviceType == desktop ? '/Users' : '/sdcard',
+                        path: drives ? '/' : device.deviceType == desktop ? '/Users' : '/sdcard',
                       );
                       setState(() {});
                     },

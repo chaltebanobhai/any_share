@@ -46,4 +46,8 @@ See [DEVELOP.md](DEVELOP.md)
 ## Donation
 
 the everything powerd by love，and I spent a lot of my time，
-so if you'd like to buy me a cup of coffee,I would like to create more features for this project.
+so if you'd like to buy me a cup of coffee,I would like to create more features for this project.## Windows drives on Android
+
+Open Storage on Android and select the Windows PC to browse its mounted drive letters. Removable drives appear when mounted and accessible to the Windows user running Speed Share.
+
+For a personal pair of builds, pass the same private random value of at least 32 characters through Flutter's `--dart-define=SPEEDSHARE_DRIVE_KEY=...` on both builds. Also set `SPEEDSHARE_DRIVE_ID` to a separate random identifier. The feature is disabled when either setting is missing. Keep personalized binaries private because they carry the key. Existing local HTTP transport requires a trusted network.
