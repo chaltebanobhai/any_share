@@ -104,6 +104,7 @@ class _NavState extends State<Nav> {
                     //         : Theme.of(context).colorScheme.onBackground,
                     //   ),
                     // ),
+                    const Text('Storage', style: TextStyle(fontSize: 10)),
                   ],
                 );
               }),

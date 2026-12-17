@@ -117,9 +117,10 @@ class _DesktopHomeState extends State<DesktopHome> {
                                       )!;
                                       String addr = 'http://${uri.host}:${fm.Config.port}';
                                       return fm.FileManager(
-                                        address: addr,
+                                        key: ValueKey(addr),
+                                      address: addr,
                                         usePackage: true,
-                                        path: controller.connectDevice[i].deviceType == desktop ? '/User' : '/sdcard',
+                                        path: controller.connectDevice[i].deviceType == desktop ? '/Users' : '/sdcard',
                                       );
                                     },
                                   ),
@@ -151,6 +152,7 @@ class _DesktopHomeState extends State<DesktopHome> {
                                     )!;
                                     String addr = 'http://${uri.host}:${fm.Config.port}';
                                     return fm.FileManager(
+                                      key: ValueKey(addr),
                                       address: addr,
                                       usePackage: true,
                                     );

@@ -1,3 +1,89 @@
+diff --git a/lib/core/io/impl/directory_unix.dart b/lib/core/io/impl/directory_unix.dart
+index 5ea0487..5bf6090 100644
+--- a/lib/core/io/impl/directory_unix.dart
++++ b/lib/core/io/impl/directory_unix.dart
+@@ -100,70 +100,17 @@ Future<List<String>> getFullMessage(String path) async {
+ }
+ 
+ List<FileEntity> getFilesFrom(List<String> data, String path) {
+-  int startIndex;
+-  final List<FileEntity> fileNodes = <FileEntity>[];
+-  data.removeWhere((String element) {
+-    //查找 -> ' .' 这个所在的行数
+-    return element.endsWith(' .');
+-  });
+-  final int currentIndex = data.indexWhere((String element) {
+-    //查找 -> ' ..' 这个所在的行数
+-    return element.endsWith(' ..');
+-  });
+-  if (currentIndex == -1) {
+-    fileNodes.add(DirectoryFactory.getPlatformDirectory('..'));
+-  }
+-  // Log.i('currentIndex-->$currentIndex');
+-
+-  // ls 命令输出有空格上的对齐，不能用 list.split 然后以多个空格分开的方式来解析数据
+-  // 因为有的文件(夹)存在空格
+-  if (data.isNotEmpty) {
+-    if (currentIndex == -1) {
+-      startIndex = data.first.indexOf(
+-        RegExp(':[0-9][0-9] '),
+-      ); //获取文件名开始的地址
+-      startIndex += 4;
+-    } else {
+-      startIndex = data[currentIndex].indexOf(
+-            ' ..',
+-          ) +
+-          1;
+-    }
+-    Log.i(startIndex);
+-    if (path == '/') {
+-      //如果当前路径已经是/就不需要再加一个/了
+-      for (int i = 0; i < data.length; i++) {
+-        FileEntity fileEntity;
+-        if (data[i].startsWith(RegExp('-|l'))) {
+-          fileEntity = File.getPlatformFile(
+-            path + data[i].substring(startIndex),
+-            data[i],
+-          );
+-        } else {
+-          fileEntity = DirectoryFactory.getPlatformDirectory(
+-            path + data[i].substring(startIndex),
+-            info: data[i],
+-          );
+-        }
+-        fileNodes.add(fileEntity);
+-      }
+-    } else {
+-      for (int i = 0; i < data.length; i++) {
+-        FileEntity fileEntity;
+-        if (data[i].startsWith(RegExp('-|l'))) {
+-          fileEntity = File.getPlatformFile(
+-            '$path/' + data[i].substring(startIndex),
+-            data[i],
+-          );
+-        } else {
+-          fileEntity = DirectoryFactory.getPlatformDirectory(
+-            '$path/' + data[i].substring(startIndex),
+-            info: data[i],
+-          );
+-        }
+-        fileNodes.add(fileEntity);
+-      }
+-    }
++  final fileNodes = <FileEntity>[DirectoryFactory.getPlatformDirectory('..')];
++  final nameAfterTime = RegExp(r':\d\d ');
++  for (final row in data) {
++    final time = nameAfterTime.firstMatch(row);
++    if (time == null) continue;
++    final name = row.substring(time.end);
++    if (name == '.' || name == '..') continue;
++    final child = path.endsWith('/') ? '$path$name' : '$path/$name';
++    fileNodes.add(row.startsWith('d')
++        ? DirectoryFactory.getPlatformDirectory(child, info: row)
++        : File.getPlatformFile(child, row));
+   }
+   return fileNodes;
+ }
 diff --git a/lib/core/io/util/directory_factory.dart b/lib/core/io/util/directory_factory.dart
 index 0649345..100a45e 100644
 --- a/lib/core/io/util/directory_factory.dart
@@ -10,6 +96,83 @@ index 0649345..100a45e 100644
 +    throw 'Unavailable on this platform';
    }
  }
+diff --git a/lib/core/server/file_server.dart b/lib/core/server/file_server.dart
+index 7e6f972..3afcba4 100644
+--- a/lib/core/server/file_server.dart
++++ b/lib/core/server/file_server.dart
+@@ -2,7 +2,7 @@ import 'dart:convert';
+ import 'dart:io';
+ 
+ import 'package:file_manager_view/config/config.dart';
+-import 'package:file_manager_view/core/io/impl/directory_unix.dart';
++
+ import 'package:get/utils.dart';
+ import 'package:global_repository/global_repository.dart';
+ import 'package:path/path.dart';
+@@ -51,12 +51,7 @@ class Server {
+       Log.i(request.requestedUri.queryParameters);
+       String path = request.requestedUri.queryParameters['path']!;
+       corsHeader[HttpHeaders.contentTypeHeader] = ContentType.json.toString();
+-      List<String> full;
+-      if (Platform.isIOS) {
+-        full = await getIOSFullMessage(path);
+-      } else {
+-        full = await getFullMessage(path);
+-      }
++      final full = await listDirectory(path);
+       return Response.ok(
+         jsonEncode(full),
+         headers: corsHeader,
+@@ -111,7 +106,7 @@ class Server {
+       Log.i(request.requestedUri.queryParameters);
+       String path = request.requestedUri.queryParameters['path']!;
+       corsHeader[HttpHeaders.contentTypeHeader] = ContentType.json.toString();
+-      List<String> full = await getFullMessage(path);
++      List<String> full = await listDirectory(path);
+       return Response.ok(
+         jsonEncode(full),
+         headers: corsHeader,
+@@ -141,32 +136,15 @@ extension TimeExt on DateTime {
+   }
+ }
+ 
+-Future<List<String>> getIOSFullMessage(String path) async {
+-  List<String> message = [];
+-  for (final FileSystemEntity fileSystemEntity in Directory(path).listSync()) {
+-    print('fileSystemEntity -> $fileSystemEntity');
+-    if (fileSystemEntity is Directory) {
+-      StringBuffer buffer = StringBuffer();
+-      FileStat stat = fileSystemEntity.statSync();
+-      buffer.write('d${stat.modeString()} ');
+-      buffer.write(wrapSpace('0', stat.size.toString()));
+-      buffer.write('${stat.modified.fmTime()} ');
+-      buffer.write('${basename(fileSystemEntity.path)}');
+-      message.add(buffer.toString());
+-      // message.add('value')
+-    } else {
+-      StringBuffer buffer = StringBuffer();
+-      FileStat stat = fileSystemEntity.statSync();
+-      buffer.write('-${stat.modeString()} ');
+-      // buffer.write('0 ');
+-      // buffer.write('${stat.size} ');
+-      buffer.write(wrapSpace('0', stat.size.toString()));
+-      buffer.write('${stat.modified.fmTime()} ');
+-      buffer.write('${basename(fileSystemEntity.path)}');
+-      message.add(buffer.toString());
+-    }
++Future<List<String>> listDirectory(String path) async {
++  final rows = <String>[];
++  await for (final entry in Directory(path).list(followLinks: false)) {
++    final stat = await entry.stat();
++    if (stat.type == FileSystemEntityType.notFound) continue;
++    final kind = stat.type == FileSystemEntityType.directory ? 'd' : '-';
++    rows.add('$kind${stat.modeString()} 0 ${stat.size} ${stat.modified.fmTime()} ${basename(entry.path)}');
+   }
+-  return message;
++  return rows;
+ }
+ 
+ Future<String> execCmd(
 diff --git a/lib/modules/directory_select_page.dart b/lib/modules/directory_select_page.dart
 index 0f3b837..de8056b 100644
 --- a/lib/modules/directory_select_page.dart
@@ -229,7 +392,7 @@ index 020b856..3ee6750 100644
    }
  }
 diff --git a/lib/v2/file_manager.dart b/lib/v2/file_manager.dart
-index 9e57c85..3187e50 100644
+index 9e57c85..85c2557 100644
 --- a/lib/v2/file_manager.dart
 +++ b/lib/v2/file_manager.dart
 @@ -95,7 +95,7 @@ class _FileManagerState extends State<FileManager> {
@@ -277,6 +440,24 @@ index 9e57c85..3187e50 100644
                                //     style: TextStyle(
                                //       color: Colors.black,
                                //       fontWeight: FontWeight.bold,
+@@ -203,7 +203,7 @@ class _FileManagerState extends State<FileManager> {
+                                 Get.back();
+                               }
+                               fileManagerController.updateFileNodes(
+-                                p.dirname(fileManagerController.dirPath),
++                                p.posix.dirname(fileManagerController.dirPath.replaceAll('\\', '/')),
+                               );
+                               return false;
+                             },
+@@ -227,7 +227,7 @@ class _FileManagerState extends State<FileManager> {
+                                 }
+                                 if (entity.name == '..') {
+                                   fileManagerController.updateFileNodes(
+-                                    p.dirname(fileManagerController.dirPath),
++                                    p.posix.dirname(fileManagerController.dirPath.replaceAll('\\', '/')),
+                                   );
+                                 } else {
+                                   fileManagerController.updateFileNodes(entity.path);
 diff --git a/lib/v2/menu.dart b/lib/v2/menu.dart
 index 916521d..c5de492 100644
 --- a/lib/v2/menu.dart
@@ -317,8 +498,50 @@ index 916521d..c5de492 100644
                                style: TextStyle(
                                  fontWeight: FontWeight.w500,
                                ),
+diff --git a/lib/widgets/file_manager_controller.dart b/lib/widgets/file_manager_controller.dart
+index a295391..7cfe2b6 100644
+--- a/lib/widgets/file_manager_controller.dart
++++ b/lib/widgets/file_manager_controller.dart
+@@ -18,21 +18,29 @@ class FileManagerController extends GetxController {
+   late Directory dir;
+   //保存所有文件的节点
+   List<FileEntity> fileNodes = <FileEntity>[];
+-  late String addr;
++  String? addr;
++  String? loadError;
++  int generation = 0;
+   void changeAddr(String addr) {
+     this.addr = addr;
+   }
+ 
+   Future<void> updateFileNodes([String? path]) async {
++    final request = ++generation;
+     dirPath = path ?? dirPath;
+-    // 获取文件列表和刷新页面
+-    dir = DirectoryFactory.getPlatformDirectory(
+-      dirPath,
+-    );
+-    if (dir is DirectoryBrowser) {
+-      (dir as DirectoryBrowser).addr = addr;
++    final address = addr;
++    dir = address == null ? DirectoryFactory.getPlatformDirectory(dirPath)
++        : (DirectoryBrowser(dirPath)..addr = address);
++    try {
++      final entries = await dir.listSort();
++      if (request != generation) return;
++      fileNodes = entries;
++      loadError = null;
++    } catch (error) {
++      if (request != generation) return;
++      fileNodes = [];
++      loadError = 'Cannot open $dirPath. Check the connection and storage permission.';
+     }
+-    fileNodes = await dir.listSort();
+     update();
+     // 在一次获取后异步更新文件节点的其他参数，这个过程是非常快的
+     // getNodeFullArgs();
 diff --git a/lib/widgets/file_manager_list_view.dart b/lib/widgets/file_manager_list_view.dart
-index b657c21..d8624cf 100644
+index b657c21..78254d2 100644
 --- a/lib/widgets/file_manager_list_view.dart
 +++ b/lib/widgets/file_manager_list_view.dart
 @@ -76,7 +76,7 @@ class _FileManagerListViewState extends State<FileManagerListView> {
@@ -330,3 +553,16 @@ index b657c21..d8624cf 100644
          }
          fileNode.mode = infos[0];
        }
+@@ -109,6 +109,12 @@ class _FileManagerListViewState extends State<FileManagerListView> {
+   void handleOnTap() {}
+   @override
+   Widget build(BuildContext context) {
++    if (widget.controller.loadError != null) {
++      return Center(child: TextButton(
++        onPressed: () => widget.controller.updateFileNodes(),
++        child: Text('${widget.controller.loadError} Tap to retry.'),
++      ));
++    }
+     if (widget.controller.fileNodes.isEmpty) {
+       return const SizedBox();
+     }
