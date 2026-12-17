@@ -113,7 +113,7 @@ class _SendFilePageState extends State<SendFilePage> with SingleTickerProviderSt
                               color: Theme.of(context).primaryColor,
                             ),
                             Text(
-                              '上传图片',
+                              'Upload photo',
                               style: TextStyle(fontSize: 14.w, color: Colors.black),
                             ),
                           ],
@@ -143,7 +143,7 @@ class _SendFilePageState extends State<SendFilePage> with SingleTickerProviderSt
                               color: Theme.of(context).primaryColor,
                             ),
                             Text(
-                              '拍照',
+                              'Take photo',
                               style: TextStyle(fontSize: 14.w, color: Colors.black),
                             ),
                           ],
@@ -169,7 +169,7 @@ class _SendFilePageState extends State<SendFilePage> with SingleTickerProviderSt
                               color: Theme.of(context).primaryColor,
                             ),
                             Text(
-                              '上传文件',
+                              'Upload file',
                               style: TextStyle(fontSize: 14.w, color: Colors.black),
                             ),
                           ],

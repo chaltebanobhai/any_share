@@ -138,7 +138,7 @@ class _HeaderMenuState extends State<HeaderMenu> {
                             sb.writeln('${log.time.to()} ${log.data.replaceAll(RegExp('\x1b\\[38;5;244m|\x1b\\[0m|\x1b\\[1;3[0-9]m|\x1b\\[1;0m'), '')}');
                           }
                           newFile.writeAsString(sb.toString());
-                          showToast('日志输出到 ${dir}_$fileName');
+                          showToast('Log saved to ${dir}_$fileName');
                         },
                         child: SizedBox(
                           height: 48.w,
@@ -155,7 +155,7 @@ class _HeaderMenuState extends State<HeaderMenu> {
                                   ),
                                   SizedBox(width: 12.w),
                                   Text(
-                                    '输出 ${S.of(context).log}',
+                                    'Export ${S.of(context).log}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w500,
                                     ),

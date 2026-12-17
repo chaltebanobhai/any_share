@@ -122,7 +122,7 @@ class Server {
       if (r.requestedUri.path.startsWith('/sdcard')) {
         if (!settingController.enableWebServer) {
           return Response.ok(
-            '请先去速享客户端中开启WebServer',
+            'Enable the web server in Speed Share first.',
             headers: {
               ...corsHeader,
               HttpHeaders.contentTypeHeader: 'text/plain',

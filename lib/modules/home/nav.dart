@@ -69,7 +69,7 @@ class _NavState extends State<Nav> {
                     ),
                     // SizedBox(height: 2.w),
                     // Text(
-                    //   '首页',
+                    //   'Home',
                     //   style: TextStyle(
                     //     fontSize: 12.w,
                     //     color: enable

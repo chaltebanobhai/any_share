@@ -26,7 +26,7 @@ class _RecentConnectContainerState extends State<RecentConnectContainer> {
           Row(
             children: [
               Text(
-                '最近连接',
+                'Recent devices',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onBackground,
@@ -36,7 +36,7 @@ class _RecentConnectContainerState extends State<RecentConnectContainer> {
                 onTap: () {
                   DeviceController deviceController = Get.find();
                   deviceController.clearHistory();
-                  showToast('清除成功');
+                  showToast('Cleared');
                 },
                 child: const Icon(
                   Icons.delete,
@@ -136,7 +136,7 @@ class _RecentConnectContainerState extends State<RecentConnectContainer> {
                                     vertical: 2.w,
                                   ),
                                   child: Text(
-                                    device.isConnect! ? '已连接' : '未连接',
+                                    device.isConnect! ? 'Connected' : 'Disconnected',
                                     style: TextStyle(
                                       color: device.isConnect! ? Theme.of(context).primaryColor : Colors.red,
                                       fontSize: 12.w,
@@ -159,7 +159,7 @@ class _RecentConnectContainerState extends State<RecentConnectContainer> {
                 if (children.isEmpty) {
                   return Center(
                     child: Text(
-                      '空',
+                      'Empty',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,

@@ -16,7 +16,7 @@ import 'package:speed_share/model/model.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 import 'assets_util.dart';
-import 'behavior.dart';
+
 import 'udp_message_handler.dart';
 export 'constant.dart';
 
@@ -121,7 +121,7 @@ class Global with ClipboardListener, WindowListener {
       windowManager.addListener(this);
     }
     unpackWebResource();
-    await initApi('Speed Share', Config.versionName);
+    
   }
 
   @override
@@ -136,3 +136,4 @@ class Global with ClipboardListener, WindowListener {
     return "0$n";
   }
 }
+

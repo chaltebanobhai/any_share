@@ -1,0 +1,39 @@
+diff --git a/lib/page/app_setting_page.dart b/lib/page/app_setting_page.dart
+index ab54d0d..d134f43 100644
+--- a/lib/page/app_setting_page.dart
++++ b/lib/page/app_setting_page.dart
+@@ -277,7 +277,7 @@ class _AppSettingPageState extends State<AppSettingPage> {
+                                 ));
+                                 // AppUtils.clearAppData(entity.packageName);
+                               }),
+-                              buildItem('分享', danger: false, onTap: () {
++                              buildItem('Share', danger: false, onTap: () {
+                                 Get.back();
+                                 PluginUtils.shareFile(widget.entity.apkPath);
+                               }),
+diff --git a/lib/page/backup_page.dart b/lib/page/backup_page.dart
+index f30e2df..7f5dcf2 100644
+--- a/lib/page/backup_page.dart
++++ b/lib/page/backup_page.dart
+@@ -202,7 +202,7 @@ class _BackupPageState extends State<BackupPage> {
+                   width: MediaQuery.of(context).size.width,
+                   child: Center(
+                       child: Text(
+-                    allBackup ? '完成' : '取消',
++                    allBackup ? '完成' : 'Cancel',
+                     style: TextStyle(
+                       fontWeight: FontWeight.bold,
+                       fontSize: 18,
+diff --git a/lib/utils/http/src/interceptors.dart b/lib/utils/http/src/interceptors.dart
+index 0d66f26..8e6f070 100644
+--- a/lib/utils/http/src/interceptors.dart
++++ b/lib/utils/http/src/interceptors.dart
+@@ -47,7 +47,7 @@ class ErrorInterceptor extends InterceptorsWrapper {
+   //           throw AuthorizationException(status: status, message: message);
+   //           break;
+   //         case HttpStatus.networkConnectTimeoutError:
+-  //           throw NetworkException(status: status, message: '连接超时');
++  //           throw NetworkException(status: status, message: 'Connection timed out');
+   //           break;
+   //         case HttpStatus.unprocessableEntity:
+   //           throw ValidationException(status: status, message: message);

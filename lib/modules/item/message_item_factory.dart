@@ -82,7 +82,7 @@ class MessageItemFactory {
                       ),
                       child: Center(
                         child: Text(
-                          '剪切板',
+                          'Clipboard',
                           style: TextStyle(
                             fontSize: 12.w,
                             color: Device.getColor(info.deviceType),

@@ -267,7 +267,7 @@ class _FilePageState extends State<FilePage> {
                 if (children.isEmpty) {
                   return Center(
                     child: Text(
-                      '空',
+                      'Empty',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,
@@ -331,7 +331,7 @@ class _FilePageState extends State<FilePage> {
               if (children.isEmpty) {
                 return Center(
                   child: Text(
-                    '空',
+                    'Empty',
                     style: TextStyle(
                       fontSize: 16.w,
                       color: Theme.of(context).colorScheme.onBackground,
@@ -410,7 +410,7 @@ class _FilePageState extends State<FilePage> {
                 if (children.isEmpty) {
                   return Center(
                     child: Text(
-                      '空',
+                      'Empty',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,
@@ -483,7 +483,7 @@ class _FilePageState extends State<FilePage> {
                 if (children.isEmpty) {
                   return Center(
                     child: Text(
-                      '空',
+                      'Empty',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,
@@ -577,7 +577,7 @@ class _FilePageState extends State<FilePage> {
                 if (children.isEmpty) {
                   return Center(
                     child: Text(
-                      '空',
+                      'Empty',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,
@@ -651,7 +651,7 @@ class _FilePageState extends State<FilePage> {
                 if (children.isEmpty) {
                   return Center(
                     child: Text(
-                      '空',
+                      'Empty',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,
@@ -725,7 +725,7 @@ class _FilePageState extends State<FilePage> {
                 if (children.isEmpty) {
                   return Center(
                     child: Text(
-                      '空',
+                      'Empty',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,
@@ -810,7 +810,7 @@ class _FilePageState extends State<FilePage> {
                 if (children.isEmpty) {
                   return Center(
                     child: Text(
-                      '空',
+                      'Empty',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,

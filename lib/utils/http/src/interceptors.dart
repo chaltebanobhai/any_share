@@ -52,7 +52,7 @@ class ErrorInterceptor extends InterceptorsWrapper {
           case HttpStatus.forbidden:
             throw AuthorizationException(status: status, message: message);
           case HttpStatus.networkConnectTimeoutError:
-            throw NetworkException(status: status, message: '连接超时');
+            throw NetworkException(status: status, message: 'Connection timed out');
           case HttpStatus.unprocessableEntity:
             throw ValidationException(status: status, message: message);
           default:

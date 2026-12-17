@@ -11,8 +11,6 @@ import 'package:speed_share/speed_share.dart';
 /// 支持切换的语言列表
 Map<String, Locale> languageMap = {
   "English": const Locale('en', ''),
-  "中文": const Locale('zh', 'CN'),
-  "Spanish": const Locale('es', ''),
 };
 
 // 管理设置的controller
@@ -53,7 +51,7 @@ class SettingController extends GetxController {
       const Duration(milliseconds: 100),
       () {
         if (!isVIP) {
-          showToast('这个功能需要会员才能使用哦');
+          showToast('This feature requires membership.');
           enableWebServer = !value;
           update();
         } else {
@@ -66,8 +64,8 @@ class SettingController extends GetxController {
   /// 文件储存路径
   String? savePath;
 
-  Locale? currentLocale = const Locale('zh', 'CN');
-  String? currentLocaleKey = '中文';
+  Locale? currentLocale = const Locale('en');
+  String? currentLocaleKey = 'English';
 
   void switchLanguage(String? key) {
     currentLocaleKey = key;
@@ -84,7 +82,7 @@ class SettingController extends GetxController {
     enbaleConstIsland = 'enbaleConstIsland'.get ?? enbaleConstIsland;
     enableFileClassify = 'enableFileClassify'.get ?? enableFileClassify;
     enableWebServer = 'enableWebServer'.get ?? enableWebServer;
-    currentLocaleKey = 'lang'.get ?? currentLocaleKey;
+    currentLocaleKey = 'English';
     currentLocale = languageMap[currentLocaleKey];
     String defaultPath = '/sdcard/SpeedShare';
     if (GetPlatform.isWindows || GetPlatform.isWeb) {
@@ -120,7 +118,7 @@ class SettingController extends GetxController {
       const Duration(milliseconds: 100),
       () {
         if (!isVIP) {
-          showToast('这个功能需要会员才能使用哦');
+          showToast('This feature requires membership.');
           enableAutoDownload = !value;
           update();
         } else {

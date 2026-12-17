@@ -11,8 +11,6 @@ dependencies:
   flutter:
     sdk: flutter
   # 这是一个非开源库，需要编译该项目请移除改依赖和相关的代码
-  speed_share_extension:
-    path: ../speed_share_extension
   android_window: ^0.2.0
   tray_manager: ^0.2.0
   flutter_localizations:

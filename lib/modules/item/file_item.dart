@@ -162,7 +162,7 @@ class _FileItemState extends State<FileItem> {
                 ),
                 InkWell(
                   onTap: () async {
-                    showToast('链接已复制');
+                    showToast('Link copied');
                     await Clipboard.setData(ClipboardData(text: url));
                   },
                   borderRadius: BorderRadius.circular(12),
@@ -393,7 +393,7 @@ class _MenuState extends State<Menu> {
                       onTap: () {},
                       child: SizedBox(
                         height: 40.w,
-                        child: const Center(child: Text('分享')),
+                        child: const Center(child: Text('Share')),
                       ),
                     ),
                     InkWell(
@@ -407,7 +407,7 @@ class _MenuState extends State<Menu> {
                       child: SizedBox(
                         height: 40.w,
                         child: const Center(
-                          child: Text('下载二维码'),
+                          child: Text('Download QR code'),
                         ),
                       ),
                     ),

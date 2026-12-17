@@ -1,0 +1,56 @@
+[
+  {
+    "name": "adbutil",
+    "url": "https://github.com/DavidDengHui/adbutil",
+    "ref": "0b18d028829b08153eccdecd5ce97862886b4c28",
+    "path": "."
+  },
+  {
+    "name": "app_channel",
+    "url": "https://github.com/nightmare-space/applib",
+    "ref": "f8ccf0eb57cc1d0f5fcae1df3ad4f8a82e6b1658",
+    "path": "applib_util"
+  },
+  {
+    "name": "app_manager",
+    "url": "https://github.com/LikeNeko/app_manager",
+    "ref": "006d4ac396f8c7122ced0002f94f4944bf3bc450",
+    "path": "."
+  },
+  {
+    "name": "file_manager_view",
+    "url": "https://github.com/xmutzlq/file_manager_view",
+    "ref": "7a839122dc8a429ad94ec2821b2ac6ca1534b085",
+    "path": "."
+  },
+  {
+    "name": "global_repository",
+    "url": "https://github.com/nightmare-space/global_repository",
+    "ref": "ab80e5f28c639de63f8aad6b21191ef23bc1ff51",
+    "path": "."
+  },
+  {
+    "name": "multicast",
+    "url": "https://github.com/nightmare-space/multicast",
+    "ref": "ec9746560b28a29ad1d7af71409693b66e3ce358",
+    "path": "."
+  },
+  {
+    "name": "settings",
+    "url": "https://github.com/nightmare-space/settings",
+    "ref": "1ef47b7e45a959e97e3352844c56049564cc5117",
+    "path": "."
+  },
+  {
+    "name": "shelf_static",
+    "url": "https://github.com/dart-lang/shelf",
+    "ref": "9fff4b678217c0cd1311e69f19e0abac05216615",
+    "path": "pkgs/shelf_static"
+  },
+  {
+    "name": "xterm",
+    "url": "https://github.com/TerminalStudio/xterm.dart",
+    "ref": "1678534eb7f3f191c39cbf6cdfa5de9ebe6f403d",
+    "path": "."
+  }
+]

@@ -80,7 +80,7 @@ class _HomePageState extends State<HomePage> {
         }
         if (call.method == 'send_file') {
           if (call.arguments == null) {
-            showToast('分享文件失败');
+            showToast('Could not share file');
             return;
           }
           // File file = File.fromUri(Uri.parse(call.arguments));
@@ -161,7 +161,7 @@ class _HomePageState extends State<HomePage> {
                           if (file == null) {
                             return Center(
                               child: Text(
-                                '空',
+                                'Empty',
                                 style: TextStyle(
                                   fontSize: 16.w,
                                   color: Theme.of(context).colorScheme.onBackground,
@@ -265,7 +265,7 @@ class _HomePageState extends State<HomePage> {
                 if (children.isEmpty) {
                   return Center(
                     child: Text(
-                      '空',
+                      'Empty',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,
@@ -334,7 +334,7 @@ class _HomePageState extends State<HomePage> {
                     if (chatController.children.isEmpty) {
                       return Center(
                         child: Text(
-                          '当前没有任何消息，点击进入到消息列表',
+                          'No messages yet. Click to open the chat.',
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onBackground,
                           ),

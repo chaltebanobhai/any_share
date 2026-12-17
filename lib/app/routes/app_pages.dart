@@ -30,7 +30,7 @@ class SpeedPages {
         onWillPop: () async {
           if (time == 0) {
             time++;
-            showToast('再次返回退出APP~');
+            showToast('Press Back again to exit');
           } else {
             return true;
           }

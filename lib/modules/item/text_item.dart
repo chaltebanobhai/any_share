@@ -59,7 +59,7 @@ class TextMessageItem extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               onTap: () async {
-                showToast('内容已复制');
+                showToast('Copied');
                 await Clipboard.setData(ClipboardData(
                   text: info!.content,
                 ));

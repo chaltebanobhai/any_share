@@ -104,7 +104,7 @@ class _DesktopDrawerState extends State<DesktopDrawer> {
             ),
             SizedBox(width: 4.w),
             Text(
-              '设置',
+              'Settings',
               style: TextStyle(
                 color: Theme.of(_).textTheme.bodyMedium!.color,
               ),
@@ -133,7 +133,7 @@ class _DesktopDrawerState extends State<DesktopDrawer> {
             ),
             SizedBox(width: 4.w),
             Text(
-              '文件管理(本地)',
+              'Local files',
               style: TextStyle(
                 color: Theme.of(_).textTheme.bodyMedium!.color,
               ),
@@ -167,7 +167,7 @@ class _DesktopDrawerState extends State<DesktopDrawer> {
                     ),
                     SizedBox(width: 4.w),
                     Text(
-                      '文件管理(${_.connectDevice[i].deviceName})',
+                      'Files on ${_.connectDevice[i].deviceName}',
                       style: TextStyle(
                         color: Theme.of(context).textTheme.bodyMedium!.color,
                       ),
@@ -200,7 +200,7 @@ class _DesktopDrawerState extends State<DesktopDrawer> {
             ),
             SizedBox(width: 4.w),
             Text(
-              '消息窗口',
+              'Chat',
               style: TextStyle(
                 color: Theme.of(_).textTheme.bodyMedium!.color,
               ),
@@ -229,7 +229,7 @@ class _DesktopDrawerState extends State<DesktopDrawer> {
             ),
             SizedBox(width: 4.w),
             Text(
-              '首页',
+              'Home',
               style: TextStyle(
                 color: Theme.of(_).textTheme.bodyMedium!.color,
               ),

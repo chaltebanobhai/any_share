@@ -1,0 +1,307 @@
+diff --git a/lib/src/pages/about_page.dart b/lib/src/pages/about_page.dart
+index e6ef2d9..43550bb 100644
+--- a/lib/src/pages/about_page.dart
++++ b/lib/src/pages/about_page.dart
+@@ -46,7 +46,7 @@ class AboutPage extends StatelessWidget {
+     final appName = applicationName ?? _defaultApplicationName(context);
+     if (ResponsiveWrapper.of(context).isPhone) {
+       appBar = AppBar(
+-        title: Text('关于'),
++        title: Text('About'),
+         automaticallyImplyLeading: false,
+       );
+     }
+@@ -81,7 +81,7 @@ class AboutPage extends StatelessWidget {
+                       child: Column(
+                         children: [
+                           _SettingItem(
+-                            title: '当前版本',
++                            title: 'Current version',
+                             suffix: Text(
+                               '$appVersion($versionCode)',
+                               style: TextStyle(
+@@ -90,7 +90,7 @@ class AboutPage extends StatelessWidget {
+                             ),
+                           ),
+                           _SettingItem(
+-                            title: '分支',
++                            title: 'Branch',
+                             suffix: Text(
+                               'dev',
+                               style: TextStyle(
+@@ -99,9 +99,9 @@ class AboutPage extends StatelessWidget {
+                             ),
+                           ),
+                           _SettingItem(
+-                            title: '更新日志',
++                            title: 'Release notes',
+                             onTap: () {
+-                              openPage(const ChangeLogPage(), title: '更新日志');
++                              openPage(const ChangeLogPage(), title: 'Release notes');
+                             },
+                             suffix: Icon(
+                               Icons.arrow_forward_ios,
+@@ -109,7 +109,7 @@ class AboutPage extends StatelessWidget {
+                             ),
+                           ),
+                           _SettingItem(
+-                            title: '其他版本下载',
++                            title: 'Download other versions',
+                             suffix: Icon(
+                               Icons.arrow_forward_ios,
+                               size: 16.w,
+@@ -135,24 +135,24 @@ class AboutPage extends StatelessWidget {
+                       child: Column(
+                         children: [
+                           _SettingItem(
+-                            title: '服务条款',
++                            title: 'Terms of service',
+                             suffix: Icon(
+                               Icons.arrow_forward_ios,
+                               size: 16.w,
+                             ),
+                           ),
+                           _SettingItem(
+-                            title: '隐私政策',
++                            title: 'Privacy policy',
+                             suffix: Icon(
+                               Icons.arrow_forward_ios,
+                               size: 16.w,
+                             ),
+                             onTap: () {
+-                              openPage(const PrivacyPage(), title: '隐私政策');
++                              openPage(const PrivacyPage(), title: 'Privacy policy');
+                             },
+                           ),
+                           _SettingItem(
+-                            title: '开源协议',
++                            title: 'Open source licenses',
+                             suffix: Icon(
+                               Icons.arrow_forward_ios,
+                               size: 16.w,
+@@ -162,7 +162,7 @@ class AboutPage extends StatelessWidget {
+                                 LicensePage(
+                                   applicationName: appName,
+                                 ),
+-                                title: '开源协议',
++                                title: 'Open source licenses',
+                               );
+                             },
+                           ),
+@@ -176,7 +176,7 @@ class AboutPage extends StatelessWidget {
+                         children: [
+                           _SettingItem(
+                             title: 'github.com/mengyanshou',
+-                            subTitle: '关注开发者Github',
++                            subTitle: 'Developer on GitHub',
+                             prefix: Padding(
+                               padding: EdgeInsets.symmetric(vertical: 8.w),
+                               child: ClipOval(
+@@ -204,8 +204,8 @@ class AboutPage extends StatelessWidget {
+                           ),
+                           SizedBox(height: 8.w),
+                           _SettingItem(
+-                            title: '梦魇兽',
+-                            subTitle: '关注开发者酷安',
++                            title: 'Nightmare',
++                            subTitle: 'Developer on Coolapk',
+                             prefix: Padding(
+                               padding: EdgeInsets.symmetric(vertical: 8.w),
+                               child: ClipOval(
+@@ -233,8 +233,8 @@ class AboutPage extends StatelessWidget {
+                           ),
+                           SizedBox(height: 8.w),
+                           _SettingItem(
+-                            title: '其他相关软件下载',
+-                            subTitle: '“无界”、“魇·工具箱”、“速享”、“Code FA”等相关作品下载',
++                            title: 'Related apps',
++                            subTitle: 'More apps from the developer',
+                             prefix: Padding(
+                               padding: EdgeInsets.symmetric(vertical: 8.w),
+                               child: ClipOval(
+diff --git a/lib/src/pages/change_log.dart b/lib/src/pages/change_log.dart
+index 6d3c996..c68113b 100644
+--- a/lib/src/pages/change_log.dart
++++ b/lib/src/pages/change_log.dart
+@@ -43,7 +43,7 @@ class _ChangeLogPageState extends State<ChangeLogPage> {
+   Widget build(BuildContext context) {
+     return Scaffold(
+       appBar: AppBar(
+-        title: Text('更新日志'),
++        title: Text('Release notes'),
+       ),
+       body: Padding(
+         padding: EdgeInsets.symmetric(horizontal: 12.w),
+diff --git a/lib/src/pages/privacy_page.dart b/lib/src/pages/privacy_page.dart
+index 268d8d5..c038fbe 100644
+--- a/lib/src/pages/privacy_page.dart
++++ b/lib/src/pages/privacy_page.dart
+@@ -33,7 +33,7 @@ class _PrivacyAgreePageState extends State<PrivacyAgreePage> {
+                     color: Theme.of(context).primaryColor.withOpacity(0.08),
+                     child: Center(
+                       child: Text(
+-                        '我不同意',
++                        'I disagree',
+                         style: TextStyle(
+                           fontSize: 16.w,
+                           color: Theme.of(context).colorScheme.onSurface,
+@@ -53,7 +53,7 @@ class _PrivacyAgreePageState extends State<PrivacyAgreePage> {
+                     height: 48.w,
+                     child: Center(
+                       child: Text(
+-                        '同意继续',
++                        'Agree and continue',
+                         style: TextStyle(
+                           fontSize: 16.w,
+                           color: Theme.of(context).colorScheme.onPrimary,
+@@ -97,7 +97,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
+         child: Markdown(
+           controller: ScrollController(),
+           selectable: true,
+-          data: data ?? '加载协议中',
++          data: data ?? 'Loading policy',
+         ),
+       ),
+     );
+diff --git a/lib/src/utils/assets_manager.dart b/lib/src/utils/assets_manager.dart
+index 36dfde4..146da14 100644
+--- a/lib/src/utils/assets_manager.dart
++++ b/lib/src/utils/assets_manager.dart
+@@ -33,7 +33,7 @@ class AssetsManager {
+           <String>['+x', filePath],
+         );
+         Log.d(
+-          '更改文件权限 $fileName 输出 stdout:${result.stdout} stderr；${result.stderr}',
++          'Permissions for $fileName: ${result.stdout} ${result.stderr}',
+         );
+       }
+     }
+@@ -53,7 +53,7 @@ class AssetsManager {
+           <String>['+x', filePath],
+         );
+         Log.d(
+-          '更改文件权限 $fileName 输出 stdout:${result.stdout} stderr；${result.stderr}',
++          'Permissions for $fileName: ${result.stdout} ${result.stderr}',
+         );
+       }
+     }
+@@ -73,7 +73,7 @@ class AssetsManager {
+           <String>['+x', filePath],
+         );
+         Log.d(
+-          '更改文件权限 $fileName 输出 stdout:${result.stdout} stderr；${result.stderr}',
++          'Permissions for $fileName: ${result.stdout} ${result.stderr}',
+         );
+       }
+     }
+diff --git a/lib/src/utils/get_file_size.dart b/lib/src/utils/get_file_size.dart
+index 76b9e69..4ae275d 100755
+--- a/lib/src/utils/get_file_size.dart
++++ b/lib/src/utils/get_file_size.dart
+@@ -27,7 +27,7 @@ class FileSizeUtils {
+     int size = int.tryParse(str)!;
+     String? _human;
+     if (size < 1024) {
+-      _human = '$size字节';
++      _human = '$size bytes';
+     } else if (size >= 1024 && size < pow(1024, 2)) {
+       size = (size / 10.24).round();
+       _human = '${size / 100}k';
+diff --git a/lib/src/widgets/toast.dart b/lib/src/widgets/toast.dart
+index 10f4483..d0f9370 100644
+--- a/lib/src/widgets/toast.dart
++++ b/lib/src/widgets/toast.dart
+@@ -10,7 +10,7 @@ void showToast(
+   //创建一个OverlayEntry对象
+   // final EdgeInsets padding = MediaQuery.of(toastContext).viewInsets;
+   if (contexts.isEmpty) {
+-    throw '使用祖先节点兄弟';
++    throw 'Use parent directory';
+   }
+   final OverlayEntry overlayEntry = OverlayEntry(
+     builder: (BuildContext context) {
+diff --git a/lib/src/widgets/wrap_list.dart b/lib/src/widgets/wrap_list.dart
+index eb45d12..0e35f6f 100644
+--- a/lib/src/widgets/wrap_list.dart
++++ b/lib/src/widgets/wrap_list.dart
+@@ -36,7 +36,7 @@ class _MyAppState extends State<MyApp> {
+                     setState(() {});
+                   },
+                   child: Text(
+-                    '扫码',
++                    'Scan QR code',
+                     style: TextStyle(
+                       fontSize: 14.w,
+                       fontWeight: FontWeight.bold,
+@@ -51,7 +51,7 @@ class _MyAppState extends State<MyApp> {
+                     setState(() {});
+                   },
+                   child: Text(
+-                    '局域网发现',
++                    'Discover nearby devices',
+                     style: TextStyle(
+                       fontSize: 14.w,
+                       fontWeight: FontWeight.bold,
+@@ -66,7 +66,7 @@ class _MyAppState extends State<MyApp> {
+                     setState(() {});
+                   },
+                   child: Text(
+-                    'NFC碰一碰',
++                    'Tap with NFC',
+                     style: TextStyle(
+                       fontSize: 14.w,
+                       fontWeight: FontWeight.bold,
+@@ -81,7 +81,7 @@ class _MyAppState extends State<MyApp> {
+                     setState(() {});
+                   },
+                   child: Text(
+-                    '扫码',
++                    'Scan QR code',
+                     style: TextStyle(
+                       fontSize: 14.w,
+                       fontWeight: FontWeight.bold,
+@@ -96,7 +96,7 @@ class _MyAppState extends State<MyApp> {
+                     setState(() {});
+                   },
+                   child: Text(
+-                    '局域网发现',
++                    'Discover nearby devices',
+                     style: TextStyle(
+                       fontSize: 14.w,
+                       fontWeight: FontWeight.bold,
+@@ -111,7 +111,7 @@ class _MyAppState extends State<MyApp> {
+                     setState(() {});
+                   },
+                   child: Text(
+-                    'NFC碰一碰',
++                    'Tap with NFC',
+                     style: TextStyle(
+                       fontSize: 14.w,
+                       fontWeight: FontWeight.bold,
+@@ -126,7 +126,7 @@ class _MyAppState extends State<MyApp> {
+                     setState(() {});
+                   },
+                   child: Text(
+-                    '扫码',
++                    'Scan QR code',
+                     style: TextStyle(
+                       fontSize: 14.w,
+                       fontWeight: FontWeight.bold,
+@@ -141,7 +141,7 @@ class _MyAppState extends State<MyApp> {
+                     setState(() {});
+                   },
+                   child: Text(
+-                    '局域网发现',
++                    'Discover nearby devices',
+                     style: TextStyle(
+                       fontSize: 14.w,
+                       fontWeight: FontWeight.bold,
+@@ -156,7 +156,7 @@ class _MyAppState extends State<MyApp> {
+                     setState(() {});
+                   },
+                   child: Text(
+-                    'NFC碰一碰',
++                    'Tap with NFC',
+                     style: TextStyle(
+                       fontSize: 14.w,
+                       fontWeight: FontWeight.bold,

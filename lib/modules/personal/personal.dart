@@ -59,27 +59,27 @@ class _PersonalPageState extends State<PersonalPage> {
             },
           ),
           personalItem(
-            title: '加入交流反馈群',
+            title: 'Join the feedback group',
             onTap: () async {
               const String url = 'mqqapi://card/show_pslcard?src_type=internal&version=1&uin=673706601&card_type=group&source=qrcode';
               if (await canLaunchUrlString(url)) {
                 await launchUrlString(url);
               } else {
-                showToast('唤起QQ失败，请检查是否安装。');
+                showToast('Could not open QQ. Check that it is installed.');
                 // throw 'Could not launch $url';
               }
             },
           ),
           personalItem(
-            title: '开源协议',
+            title: 'Open source licenses',
             onTap: () async {
               Get.to(const LicensePage(
-                applicationName: '速享',
+                applicationName: 'Speed Share',
               ));
             },
           ),
           personalItem(
-            title: '更新日志',
+            title: 'Release notes',
             onTap: () async {
               Get.to(const ChangeLog());
             },

@@ -23,7 +23,7 @@ class SpeedShare extends StatelessWidget {
       child: GetBuilder<SettingController>(builder: (context) {
         return GetMaterialApp(
           locale: settingController.currentLocale,
-          title: '速享',
+          title: 'Speed Share',
           initialRoute: initRoute,
           getPages: SpeedPages.routes,
           defaultTransition: Transition.fadeIn,

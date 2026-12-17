@@ -57,11 +57,11 @@ class DownloadController extends GetxController {
   void onClose() {}
   Future<void> downloadFile(String url, String? dir) async {
     if (progress.containsKey(url) && progress[url]!.progress != 0.0) {
-      showToast('已经在下载中了哦');
+      showToast('Download already in progress');
       return;
     }
     if (progress.containsKey(url) && progress[url]!.progress == 1.0) {
-      showToast('下载完成了哦');
+      showToast('Download complete');
       return;
     }
     DownloadInfo info = DownloadInfo();

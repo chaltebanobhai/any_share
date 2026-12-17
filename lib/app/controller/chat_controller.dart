@@ -141,7 +141,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     int port = uri.port;
     deviceController.onDeviceConnect(
       shortHash(''),
-      '设备',
+      'Devices',
       phone,
       'http://${uri.host}',
       port,
@@ -238,7 +238,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
     String? dirPath;
     if (GetPlatform.isDesktop) {
       dirPath = await getDirectoryPath(
-        confirmButtonText: '选择',
+        confirmButtonText: 'Select',
       );
     } else {
       dirPath = await file_manager.FileSelector.pickDirectory(Get.context!);
@@ -420,7 +420,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
         if (settingController.enbaleConstIsland) {
           ConstIsland.onClipboardReceive(clipboardMessage.deviceName);
         } else {
-          showToast('已复制${clipboardMessage.deviceName}的剪切板');
+          showToast('Copied the clipboard from ${clipboardMessage.deviceName}');
         }
         break;
       // 设备加入消息
@@ -532,7 +532,7 @@ class ChatController extends GetxController with WidgetsBindingObserver {
             if (url != null) {
               uploadFileForWeb(webFileSendCache[notifyMessage.hash]!, '$url:${notifyMessage.port}');
             } else {
-              showToast('未检测到可上传IP');
+              showToast('No network address available for upload');
             }
           }
         }

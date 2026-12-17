@@ -16,7 +16,7 @@ class ConstIsland {
     Future.delayed(const Duration(milliseconds: 10), () async {
       await post(
         'clipboard',
-        '已复制$deviceName的剪切板',
+        'Copied the clipboard from $deviceName',
       );
     });
   }

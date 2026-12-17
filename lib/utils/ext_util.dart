@@ -51,18 +51,18 @@ extension Ext on String {
 
   String get getType {
     if (isAudio) {
-      return '音乐';
+      return 'Music';
     } else if (isVideo) {
-      return '视频';
+      return 'Videos';
     } else if (isImg) {
-      return '图片';
+      return 'Pictures';
     } else if (isPdf || isDoc) {
-      return '文档';
+      return 'Documents';
     } else if (isZip) {
-      return '压缩包';
+      return 'Archive';
     } else if (isApk) {
-      return '安装包';
+      return 'App packages';
     }
-    return '未知';
+    return 'Unknown';
   }
 }

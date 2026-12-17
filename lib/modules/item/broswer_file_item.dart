@@ -84,7 +84,7 @@ class _BroswerFileItemState extends State<BroswerFileItem> {
                     if (GetPlatform.isWeb) {
                       return;
                     }
-                    showToast('通知浏览器上传文件，这会比客户端慢一点');
+                    showToast('Upload requested. Browser uploads may take longer.');
                     chatController.notifyBroswerUploadFile(widget.info!.hash);
                   },
                   borderRadius: BorderRadius.circular(12),

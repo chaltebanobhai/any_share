@@ -1,0 +1,332 @@
+diff --git a/lib/core/io/util/directory_factory.dart b/lib/core/io/util/directory_factory.dart
+index 0649345..100a45e 100644
+--- a/lib/core/io/util/directory_factory.dart
++++ b/lib/core/io/util/directory_factory.dart
+@@ -24,6 +24,6 @@ class DirectoryFactory {
+     } else if (GetPlatform.isIOS) {
+       return DirectoryBrowser(path, info: info, shell: shell);
+     }
+-    throw '没有平台对应的实现';
++    throw 'Unavailable on this platform';
+   }
+ }
+diff --git a/lib/modules/directory_select_page.dart b/lib/modules/directory_select_page.dart
+index 0f3b837..de8056b 100644
+--- a/lib/modules/directory_select_page.dart
++++ b/lib/modules/directory_select_page.dart
+@@ -44,7 +44,7 @@ class _DirectorySelectPageState extends State<DirectorySelectPage> {
+           ),
+         ),
+         title: Text(
+-          '选择文件夹',
++          'Choose folder',
+           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+         ),
+       ),
+@@ -78,7 +78,7 @@ class _DirectorySelectPageState extends State<DirectorySelectPage> {
+                         decoration: BoxDecoration(),
+                         child: Center(
+                           child: Text(
+-                            '取消',
++                            'Cancel',
+                             style: TextStyle(fontWeight: FontWeight.bold),
+                           ),
+                         ),
+@@ -101,7 +101,7 @@ class _DirectorySelectPageState extends State<DirectorySelectPage> {
+                         height: 42,
+                         child: Center(
+                           child: Text(
+-                            '确定',
++                            'Confirm',
+                             style: TextStyle(
+                               color: Colors.white,
+                               fontWeight: FontWeight.bold,
+diff --git a/lib/modules/file_select_page.dart b/lib/modules/file_select_page.dart
+index b9ebe07..e6d5213 100644
+--- a/lib/modules/file_select_page.dart
++++ b/lib/modules/file_select_page.dart
+@@ -62,7 +62,7 @@ class _FileSelectPageState extends State<FileSelectPage> {
+           ),
+         ),
+         title: Text(
+-          '选择文件',
++          'Choose files',
+           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+         ),
+       ),
+@@ -125,7 +125,7 @@ class _FileSelectPageState extends State<FileSelectPage> {
+                           decoration: BoxDecoration(),
+                           child: Center(
+                             child: Text(
+-                              '取消',
++                              'Cancel',
+                               style: TextStyle(fontWeight: FontWeight.bold),
+                             ),
+                           ),
+@@ -158,7 +158,7 @@ class _FileSelectPageState extends State<FileSelectPage> {
+                           height: 42,
+                           child: Center(
+                             child: Text(
+-                              '确定',
++                              'Confirm',
+                               style: TextStyle(
+                                 color: Colors.white,
+                                 fontWeight: FontWeight.bold,
+@@ -180,8 +180,8 @@ class _FileSelectPageState extends State<FileSelectPage> {
+ }
+ 
+ final List<String> tabs = [
+-  '文件选择',
+-  '应用选择',
++  'Select files',
++  'Select apps',
+ ];
+ 
+ class DetailsTab extends StatefulWidget {
+diff --git a/lib/page/directory_select_page.dart b/lib/page/directory_select_page.dart
+index ec9cecc..2b13f25 100644
+--- a/lib/page/directory_select_page.dart
++++ b/lib/page/directory_select_page.dart
+@@ -40,7 +40,7 @@ class _DirectorySelectPageState extends State<DirectorySelectPage> {
+           ),
+         ),
+         title: const Text(
+-          '选择文件夹',
++          'Choose folder',
+           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+         ),
+       ),
+@@ -72,7 +72,7 @@ class _DirectorySelectPageState extends State<DirectorySelectPage> {
+                         decoration: const BoxDecoration(),
+                         child: const Center(
+                           child: Text(
+-                            '取消',
++                            'Cancel',
+                             style: TextStyle(fontWeight: FontWeight.bold),
+                           ),
+                         ),
+@@ -94,7 +94,7 @@ class _DirectorySelectPageState extends State<DirectorySelectPage> {
+                         height: 42,
+                         child: Center(
+                           child: Text(
+-                            '确定',
++                            'Confirm',
+                             style: TextStyle(
+                               color: Colors.white,
+                               fontWeight: FontWeight.bold,
+diff --git a/lib/page/file_select_page.dart b/lib/page/file_select_page.dart
+index d91bfae..4852896 100644
+--- a/lib/page/file_select_page.dart
++++ b/lib/page/file_select_page.dart
+@@ -47,7 +47,7 @@ class _FileSelectPageState extends State<FileSelectPage> {
+           ),
+         ),
+         title: const Text(
+-          '选择文件',
++          'Choose files',
+           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+         ),
+       ),
+@@ -79,7 +79,7 @@ class _FileSelectPageState extends State<FileSelectPage> {
+                         decoration: const BoxDecoration(),
+                         child: const Center(
+                           child: Text(
+-                            '取消',
++                            'Cancel',
+                             style: TextStyle(fontWeight: FontWeight.bold),
+                           ),
+                         ),
+@@ -101,7 +101,7 @@ class _FileSelectPageState extends State<FileSelectPage> {
+                         height: 42,
+                         child: Center(
+                           child: Text(
+-                            '确定',
++                            'Confirm',
+                             style: TextStyle(
+                               color: Colors.white,
+                               fontWeight: FontWeight.bold,
+diff --git a/lib/v2/dialog/delete.dart b/lib/v2/dialog/delete.dart
+index 5b93913..4da0b72 100644
+--- a/lib/v2/dialog/delete.dart
++++ b/lib/v2/dialog/delete.dart
+@@ -47,7 +47,7 @@ class _DeleteFileState extends State<DeleteFile> {
+                 height: 8.w,
+               ),
+               Text(
+-                '是否删除 ${widget.entity.name}?',
++                'Delete ${widget.entity.name}?',
+                 style: TextStyle(
+                   color: Theme.of(context).colorScheme.onBackground,
+                   fontSize: 18.w,
+@@ -68,7 +68,7 @@ class _DeleteFileState extends State<DeleteFile> {
+                         onPressed: () async {
+                           Navigator.of(context).pop();
+                         },
+-                        child: const Text('取消'),
++                        child: const Text('Cancel'),
+                       ),
+                       SizedBox(
+                         width: 8.w,
+@@ -96,7 +96,7 @@ class _DeleteFileState extends State<DeleteFile> {
+                           Navigator.of(context).pop();
+                         },
+                         child: const Text(
+-                          '确定',
++                          'Confirm',
+                           style: TextStyle(color: Color(0xffee0000)),
+                         ),
+                       ),
+diff --git a/lib/v2/dialog/rename.dart b/lib/v2/dialog/rename.dart
+index 2bdbaf6..7175f35 100644
+--- a/lib/v2/dialog/rename.dart
++++ b/lib/v2/dialog/rename.dart
+@@ -46,7 +46,7 @@ class _RenameFileState extends State<RenameFile> {
+                 height: 4.w,
+               ),
+               Text(
+-                '重命名',
++                'Rename',
+                 style: TextStyle(
+                   color: Theme.of(context).colorScheme.onBackground,
+                   fontSize: 16.w,
+@@ -156,7 +156,7 @@ class _RenameFileState extends State<RenameFile> {
+                       fileManagerController.updateFileNodes();
+                       Navigator.of(context).pop();
+                     },
+-                    child: const Text('确定'),
++                    child: const Text('Confirm'),
+                   ),
+                 ),
+               ),
+diff --git a/lib/v2/ext_util.dart b/lib/v2/ext_util.dart
+index 020b856..3ee6750 100644
+--- a/lib/v2/ext_util.dart
++++ b/lib/v2/ext_util.dart
+@@ -50,18 +50,18 @@ extension Ext on String {
+ 
+   String get getType {
+     if (isAudio) {
+-      return '音乐';
++      return 'Music';
+     } else if (isVideo) {
+-      return '视频';
++      return 'Videos';
+     } else if (isImg) {
+-      return '图片';
++      return 'Pictures';
+     } else if (isPdf) {
+-      return '文档';
++      return 'Documents';
+     } else if (isZip) {
+-      return '压缩包';
++      return 'Archive';
+     } else if (isApk) {
+-      return '安装包';
++      return 'App packages';
+     }
+-    return '未知';
++    return 'Unknown';
+   }
+ }
+diff --git a/lib/v2/file_manager.dart b/lib/v2/file_manager.dart
+index 9e57c85..3187e50 100644
+--- a/lib/v2/file_manager.dart
++++ b/lib/v2/file_manager.dart
+@@ -95,7 +95,7 @@ class _FileManagerState extends State<FileManager> {
+                             crossAxisAlignment: CrossAxisAlignment.start,
+                             children: [
+                               DrawerItem(
+-                                title: '根目录',
++                                title: 'Root folder',
+                                 icon: (color) {
+                                   return Image.asset(
+                                     'assets/icon/home_sel.png',
+@@ -112,7 +112,7 @@ class _FileManagerState extends State<FileManager> {
+                                 },
+                               ),
+                               DrawerItem(
+-                                title: '文档',
++                                title: 'Documents',
+                                 icon: (color) {
+                                   return SvgPicture.asset(
+                                     'assets/icon/document.svg',
+@@ -129,7 +129,7 @@ class _FileManagerState extends State<FileManager> {
+                                 },
+                               ),
+                               DrawerItem(
+-                                title: '下载',
++                                title: 'Download',
+                                 icon: (color) {
+                                   return SvgPicture.asset(
+                                     'assets/icon/download.svg',
+@@ -146,7 +146,7 @@ class _FileManagerState extends State<FileManager> {
+                                 },
+                               ),
+                               DrawerItem(
+-                                title: '回收站',
++                                title: 'Trash',
+                                 icon: (color) {
+                                   return SvgPicture.asset(
+                                     'assets/icon/recycle.svg',
+@@ -163,7 +163,7 @@ class _FileManagerState extends State<FileManager> {
+                               // Padding(
+                               //   padding: EdgeInsets.symmetric(horizontal: 16.w),
+                               //   child: const Text(
+-                              //     '设备',
++                              //     'Devices',
+                               //     style: TextStyle(
+                               //       color: Colors.black,
+                               //       fontWeight: FontWeight.bold,
+diff --git a/lib/v2/menu.dart b/lib/v2/menu.dart
+index 916521d..c5de492 100644
+--- a/lib/v2/menu.dart
++++ b/lib/v2/menu.dart
+@@ -83,7 +83,7 @@ class _MenuState extends State<Menu> {
+                           child: Padding(
+                             padding: EdgeInsets.symmetric(horizontal: 12.w),
+                             child: const Text(
+-                              '下载',
++                              'Download',
+                               style: TextStyle(
+                                 fontWeight: FontWeight.w500,
+                               ),
+@@ -111,7 +111,7 @@ class _MenuState extends State<Menu> {
+                           child: Padding(
+                             padding: EdgeInsets.symmetric(horizontal: 12.w),
+                             child: const Text(
+-                              '预览',
++                              'Preview',
+                               style: TextStyle(
+                                 fontWeight: FontWeight.w500,
+                               ),
+@@ -133,7 +133,7 @@ class _MenuState extends State<Menu> {
+                           child: Padding(
+                             padding: EdgeInsets.symmetric(horizontal: 12.w),
+                             child: const Text(
+-                              '重命名',
++                              'Rename',
+                               style: TextStyle(
+                                 fontWeight: FontWeight.w500,
+                               ),
+@@ -155,7 +155,7 @@ class _MenuState extends State<Menu> {
+                           child: Padding(
+                             padding: EdgeInsets.symmetric(horizontal: 12.w),
+                             child: const Text(
+-                              '删除',
++                              'Delete',
+                               style: TextStyle(
+                                 fontWeight: FontWeight.w500,
+                               ),
+diff --git a/lib/widgets/file_manager_list_view.dart b/lib/widgets/file_manager_list_view.dart
+index b657c21..d8624cf 100644
+--- a/lib/widgets/file_manager_list_view.dart
++++ b/lib/widgets/file_manager_list_view.dart
+@@ -76,7 +76,7 @@ class _FileManagerListViewState extends State<FileManagerListView> {
+         if (fileNode.isFile) {
+           fileNode.size = FileSizeUtils.getFileSizeFromStr(infos[2])!;
+         } else {
+-          fileNode.itemsNumber = '${infos[1]}项';
++          fileNode.itemsNumber = '${infos[1]} items';
+         }
+         fileNode.mode = infos[0];
+       }

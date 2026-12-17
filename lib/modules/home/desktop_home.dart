@@ -178,7 +178,7 @@ class _DesktopHomeState extends State<DesktopHome> {
                 color: Colors.transparent,
                 child: Center(
                   child: Text(
-                    '释放以分享文件到共享窗口~',
+                    'Drop files here to share',
                     style: TextStyle(
                       color: AppColors.fontColor,
                       fontWeight: FontWeight.bold,

@@ -43,7 +43,7 @@ class _ChangeLogState extends State<ChangeLog> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('更新日志'),
+        title: const Text('Release notes'),
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 12.w),

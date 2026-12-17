@@ -36,7 +36,7 @@ class _SettingPageState extends State<SettingPage> {
     if (ResponsiveWrapper.of(context).isMobile) {
       appBar = AppBar(
         systemOverlayStyle: OverlayStyle.dark,
-        title: const Text('设置'),
+        title: const Text('Settings'),
       );
     }
     return Scaffold(
@@ -220,7 +220,7 @@ class _SettingPageState extends State<SettingPage> {
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 10.w),
                   child: Text(
-                    '文件相关',
+                    'Files',
                     style: title,
                   ),
                 ),
@@ -238,14 +238,14 @@ class _SettingPageState extends State<SettingPage> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              '开启文件分类',
+                              'Organize files by type',
                               style: TextStyle(
                                 fontSize: 18.w,
                               ),
                             ),
                             // SizedBox(height: 2.w),
                             Text(
-                              '注意，文件分类开启后会自动整理下载路径的所有文件',
+                              'This organizes every file in the download folder by type.',
                               style: TextStyle(
                                 fontSize: 14.w,
                                 color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.6),
@@ -274,14 +274,14 @@ class _SettingPageState extends State<SettingPage> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              '开启WebServer',
+                              'Enable web server',
                               style: TextStyle(
                                 fontSize: 18.w,
                               ),
                             ),
                             // SizedBox(height: 2.w),
                             Text(
-                              '开启后，局域网设备可通过以下地址访问到本机设备的所有文件',
+                              'Devices on this network can browse this device at the address below.',
                               style: TextStyle(
                                 fontSize: 14.w,
                                 color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.6),
@@ -352,7 +352,7 @@ class _SettingPageState extends State<SettingPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '版本号',
+                        'Version',
                         style: TextStyle(
                           fontSize: 18.w,
                         ),
@@ -445,7 +445,7 @@ class _SettingPageState extends State<SettingPage> {
                         ),
                       ),
                       Text(
-                        '梦魇兽',
+                        'Nightmare',
                         style: TextStyle(
                           fontSize: 18.w,
                           fontWeight: FontWeight.normal,
@@ -466,7 +466,7 @@ class _SettingPageState extends State<SettingPage> {
                         ),
                       ),
                       Text(
-                        '柚凛',
+                        'Youlin',
                         style: TextStyle(
                           fontSize: 18.w,
                           fontWeight: FontWeight.normal,

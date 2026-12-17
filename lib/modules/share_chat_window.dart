@@ -184,7 +184,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
             if (ResponsiveWrapper.of(context).isMobile) const PopButton(),
             SizedBox(width: 12.w),
             Text(
-              '全部设备',
+              'All devices',
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                     fontWeight: bold,
                     fontSize: 16.w,
@@ -207,7 +207,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
         //   systemOverlayStyle: OverlayStyle.dark,
         //   centerTitle: false,
         //   title: Text(
-        //     '全部设备',
+        //     'All devices',
         //     style: Theme.of(context).textTheme.bodyText2.copyWith(
         //           color: AppColors.fontColor,
         //           fontWeight: bold,
@@ -262,7 +262,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                   });
                 },
                 child: Tooltip(
-                  message: '点击将会调用系统的文件选择器',
+                  message: 'Choose files using the system picker',
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -273,7 +273,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                       ),
                       SizedBox(height: 4.w),
                       Text(
-                        '系统管理器',
+                        'System file picker',
                         style: TextStyle(
                           color: AppColors.fontColor,
                           fontWeight: bold,
@@ -303,7 +303,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                         });
                       },
                       child: Tooltip(
-                        message: '点击将调用自实现的文件选择器',
+                        message: 'Choose files in Speed Share',
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -314,7 +314,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                             ),
                             SizedBox(height: 4.w),
                             Text(
-                              '内部管理器',
+                              'Built-in file picker',
                               style: TextStyle(
                                 color: AppColors.fontColor,
                                 fontWeight: bold,
@@ -341,7 +341,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                     });
                   },
                   child: Tooltip(
-                    message: '点击将调用自实现的文件夹选择器',
+                    message: 'Choose a folder in Speed Share',
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -353,7 +353,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                         ),
                         SizedBox(height: 4.w),
                         Text(
-                          '文件夹',
+                          'Folders',
                           style: TextStyle(
                             color: AppColors.fontColor,
                             fontWeight: bold,
@@ -411,7 +411,7 @@ class _ShareChatV2State extends State<ShareChatV2> with SingleTickerProviderStat
                                 vertical: GetPlatform.isWeb ? 16.w : 10.w,
                                 horizontal: 12.w,
                               ),
-                              hintText: 'shift+enter 即可换行',
+                              hintText: 'Shift+Enter for a new line',
                             ),
                             style: const TextStyle(
                               textBaseline: TextBaseline.ideographic,

@@ -42,7 +42,7 @@ class _JoinChatState extends State<JoinChat> {
                   height: 4.w,
                 ),
                 Text(
-                  '请输入文件共享窗口地址',
+                  'Enter a sharing address',
                   style: TextStyle(
                     color: AppColors.fontColor,
                     fontWeight: FontWeight.bold,
@@ -59,8 +59,8 @@ class _JoinChatState extends State<JoinChat> {
                   },
                   decoration: InputDecoration(
                     fillColor: const Color(0xfff0f0f0),
-                    helperText: '这个地址在创建窗口的时候会提示',
-                    hintText: '请输入共享窗口的URL',
+                    helperText: 'The other device shows its address when you open the sharing window.',
+                    hintText: 'Enter the sharing URL',
                     hintStyle: TextStyle(
                       fontSize: 12.w,
                     ),
@@ -76,7 +76,7 @@ class _JoinChatState extends State<JoinChat> {
                       joinChat();
                     },
                     child: const Text(
-                      '加入',
+                      'Join',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                       ),
@@ -94,7 +94,7 @@ class _JoinChatState extends State<JoinChat> {
   Future<void> joinChat() async {
     // todo
     if (controller.text.isEmpty) {
-      showToast('URL不能为空');
+      showToast('Enter a URL');
       return;
     }
     String url = controller.text;

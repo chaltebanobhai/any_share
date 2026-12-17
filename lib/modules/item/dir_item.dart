@@ -35,7 +35,7 @@ class _DirMessageItemState extends State<DirMessageItem> {
   Timer? timer;
   Future<void> downloadFile(String? urlPath, String savePath) async {
     if (fileDownratio != 0.0) {
-      showToast('已经在下载中了哦');
+      showToast('Download already in progress');
       return;
     }
     String baseDirPath = '$savePath/${widget.info!.dirName}';
@@ -43,7 +43,7 @@ class _DirMessageItemState extends State<DirMessageItem> {
     try {
       await Directory(baseDirPath).create();
     } catch (e) {
-      showToast('发生异常：$e');
+      showToast('Error: $e');
       return;
     }
     computeNetSpeed();
@@ -252,7 +252,7 @@ class _DirMessageItemState extends State<DirMessageItem> {
                       if (!dataDir.existsSync()) {
                         dataDir.createSync();
                       }
-                      downloadFile(urlPrifix, '/sdcard/SpeedShare/文件夹');
+                      downloadFile(urlPrifix, '/sdcard/SpeedShare/Folders');
                     }
                   },
                   borderRadius: BorderRadius.circular(12),

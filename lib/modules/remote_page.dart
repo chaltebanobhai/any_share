@@ -146,7 +146,7 @@ class _RemotePageState extends State<RemotePage> {
                               ),
                               SizedBox(height: 10.w),
                               Text(
-                                '点击即可访问${device.deviceName}的所有文件',
+                                'Browse files on ${device.deviceName}',
                                 style: TextStyle(
                                   color: device.deviceColor,
                                 ),

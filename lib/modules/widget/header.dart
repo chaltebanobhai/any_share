@@ -153,7 +153,7 @@ class _HeaderSwiperState extends State<HeaderSwiper> {
                 text: TextSpan(
                   children: [
                     TextSpan(
-                      text: '当前有',
+                      text: 'Currently, ',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,
@@ -169,7 +169,7 @@ class _HeaderSwiperState extends State<HeaderSwiper> {
                       ),
                     ),
                     TextSpan(
-                      text: '个设备会收到消息',
+                      text: ' device(s) will receive messages',
                       style: TextStyle(
                         fontSize: 16.w,
                         color: Theme.of(context).colorScheme.onBackground,
