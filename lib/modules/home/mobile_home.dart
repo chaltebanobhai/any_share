@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:global_repository/global_repository.dart';
 
 import 'package:speed_share/common/assets.dart';
+import 'package:speed_share/generated/l10n.dart';
 import 'package:speed_share/modules/personal/setting/setting_page.dart';
 import 'package:speed_share/modules/share_chat_window.dart';
 
@@ -67,7 +68,7 @@ class _MobileHomeState extends State<MobileHome> {
                 height: $(24),
                 color: Theme.of(context).primaryColor,
               ),
-              label: '首页',
+              label: l10n.home,
             ),
             NavigationDestination(
               icon: SvgPicture.asset(
@@ -76,7 +77,7 @@ class _MobileHomeState extends State<MobileHome> {
                 height: $(24),
                 color: Theme.of(context).primaryColor,
               ),
-              label: '设置',
+              label: l10n.setting,
             ),
           ],
         ),

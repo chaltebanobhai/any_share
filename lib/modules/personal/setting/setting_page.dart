@@ -66,7 +66,7 @@ class _SettingPageState extends State<SettingPage> {
     getCacheSize(cache!).then((value) {
       Log.d('Cache size: ${value / (1024 * 1024)} MB');
       cacheSize = '${(value / (1024 * 1024)).toStringAsFixed(2)} MB';
-      setState(() {});
+      if (mounted) setState(() {});
     });
   }
 
@@ -157,7 +157,7 @@ class _SettingPageState extends State<SettingPage> {
                           ),
                         ),
                         Text(
-                          controller.currentLocale!.toLanguageTag(),
+                          controller.currentLocale.toLanguageTag(),
                           style: TextStyle(
                             fontSize: $(16),
                             color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacityExact(0.6),
@@ -353,8 +353,7 @@ class _SettingPageState extends State<SettingPage> {
                       ],
                     ),
                     onTap: () {
-                      // AppPages.changeLog
-                      Get.toNamed(AppPages.about);
+                      Get.toNamed(AppPages.privacy);
                     },
                   ),
                   SettingItem(

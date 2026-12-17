@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get/get_rx/src/rx_workers/utils/debouncer.dart';
@@ -17,6 +18,7 @@ class AppPages {
   AppPages._();
   static const home = '/home';
   static const about = '/about';
+  static const privacy = '/privacy';
   static const changeLog = '/change_log';
   static const setting = '/setting';
 
@@ -79,6 +81,27 @@ class AppPages {
           },
         );
       },
+    ),
+
+    GetPage(
+      name: privacy,
+      page: () => Builder(
+        builder: (context) {
+          final chinese = Localizations.localeOf(context).languageCode == 'zh';
+          final path = chinese ? 'assets/privacy_policy.md' : 'assets/privacy_policy.en.md';
+          return Scaffold(
+            appBar: AppBar(title: Text(l10n.privacyAgreement)),
+            body: FutureBuilder<String>(
+              future: DefaultAssetBundle.of(context).loadString(path),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) return Center(child: Text(snapshot.error.toString()));
+                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+                return Markdown(data: snapshot.requireData, selectable: true);
+              },
+            ),
+          );
+        },
+      ),
     ),
 
     // ChangeLogPage

@@ -10,7 +10,8 @@ import 'package:speed_share/generated/l10n.dart';
 import 'package:speed_share/speed_share.dart';
 
 /// 支持切换的语言列表
-Map<String, Locale> languageMap = {
+const languageMap = <String, Locale>{
+  'हिन्दी': Locale('hi'),
   "English": const Locale('en', ''),
   "中文": const Locale('zh', 'CN'),
   "Spanish": const Locale('es', ''),
@@ -70,15 +71,17 @@ class SettingController extends GetxController {
   String? savePath;
   SettingNode savePathSetting = 'savePath'.setting;
 
-  Locale? currentLocale = const Locale('zh', 'CN');
-  String? currentLocaleKey = '中文';
+  Locale currentLocale = const Locale('en');
+  String currentLocaleKey = 'English';
   SettingNode currentLocaleSetting = 'lang'.setting;
 
   void switchLanguage(String? key) {
+    final locale = languageMap[key];
+    if (key == null || locale == null) return;
     currentLocaleKey = key;
     currentLocaleSetting.set(key);
-    currentLocale = languageMap[key];
-    Get.updateLocale(currentLocale!);
+    currentLocale = locale;
+    Get.updateLocale(locale);
     update();
   }
 
@@ -94,8 +97,11 @@ class SettingController extends GetxController {
     }
     enableFileClassify = enableFileClassifySetting.get() ?? false;
     enableWebServer = enableWebServerSetting.get() ?? false;
-    currentLocaleKey = currentLocaleSetting.get() ?? '中文';
-    currentLocale = languageMap[currentLocaleKey];
+    final savedLanguage = currentLocaleSetting.get();
+    currentLocaleKey = savedLanguage is String && languageMap.containsKey(savedLanguage)
+        ? savedLanguage
+        : 'English';
+    currentLocale = languageMap[currentLocaleKey]!;
     Log.i('Settings init in ${stopwatch.elapsedMilliseconds} ms');
     String defaultPath = '/sdcard/SpeedShare';
     if (GetPlatform.isWindows || GetPlatform.isWeb) {
